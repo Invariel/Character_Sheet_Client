@@ -1,0 +1,9 @@
+New-SelfSignedCertificate -Subject 'localhost' -CertStoreLocation 'cert:\LocalMachine\My' -NotAfter (Get-Date).AddYears(100) -DnsName 'localhost', '127.0.0.1', 'localsmtclient.com'
+
+// Most recent:
+New-SelfSignedCertificate -DnsName "localhost", "localsmtclient.com" -CertStoreLocation "cert:\LocalMachine\My" -NotAfter (Get-Date).AddYears(100) -Subject "localsmtclient.com,localhost"
+
+New-SelfSignedCertificate -DnsName "localsmtclient.com" -CertStoreLocation "cert:\LocalMachine\My" -NotAfter (Get-Date).AddYears(100) -Subject "localsmtclient.com"
+
+New-SelfSignedCertificate -DnsName "localsmtserver.local" -CertStoreLocation "cert:\LocalMachine\My" -NotAfter (Get-Date).AddYears(100) -Subject "localsmtserver.local"
+

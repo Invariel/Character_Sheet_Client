@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<meta charset="UTF-8">
+<html>
+	<head>
+		<title>Testing</title>
+		<style>
+			@keyframes stat-normal
+			{
+				0% { color: indianred; }
+				50% { color: darkorange; }
+				100% { color: indianred; }
+			}
+
+			@keyframes stat-magatama
+			{
+				0% { color: lightsteelblue; }
+				50% { color: steelblue; }
+				100% { color: lightsteelblue; }
+			}
+
+			span.stat-normal
+			{
+				/*
+				animation-name: stat-normal;
+				animation-duration: 4s;
+				animation-iteration-count: infinite;
+				*/
+
+				color: indianred;
+
+				transition: color 2s ease-in ;
+
+				letter-spacing: -0.5em;
+
+			}
+
+			span.stat-magatama
+			{
+				animation-name: stat-magatama;
+				animation-duration: 4s;
+				animation-iteration-count: infinite;
+
+				letter-spacing: -0.5em;
+			}
+
+			span.stat-normal:nth-of-type(even)
+			{
+				animation-delay: 0.5s;
+			}
+
+			span.stat-magatama:nth-of-type(even)
+			{
+				animation-delay: 0.5s;
+			}
+		</style>
+	</head>
+
+	<body>
+		<p>
+			<span class="stat-normal">▮</span>
+			<span class="stat-normal">▮</span>
+			<span class="stat-normal">▮</span>
+			<span class="stat-normal">▮</span>
+			<span class="stat-normal">▮</span>
+			<span class="stat-normal">▮</span>
+			<span class="stat-normal">▮</span>
+			<span class="stat-normal">▮</span>
+			<span class="stat-normal">▮</span>
+			<span class="stat-magatama">▮</span>
+			<span class="stat-magatama">▮</span>
+			<span class="stat-magatama">▮</span>
+			<span class="stat-magatama">▮</span>
+		</p>
+	</body>
+</html>

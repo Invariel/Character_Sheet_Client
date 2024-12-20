@@ -1,0 +1,35 @@
+{
+	"sections": [
+		{ "left": [ "stats", "health" ] },
+		{ "right": [ "gear", "notes" ] }
+	],
+
+	"stats": {
+		"blocks": [
+			{ "caption": "Strength", "type": "number" },
+			{ "caption": "Intelligence", "type": "number" },
+			{ "caption": "Luck", "type": "number" }
+		]
+	},
+
+	"health": {
+		"blocks": [
+			{ "caption": "HP", "type": "number" },
+			{ "caption": "MP", "type": "number" }
+		]
+	},
+
+	"gear": {
+		"blocks": [
+			{ "caption": "Weapon", "type": "string" },
+			{ "caption": "Armor", "type": "string" },
+			{ "caption": "Accessory", "type": "string" },
+		]
+	},
+
+	"notes": {
+		"blocks": [
+			{ "caption": "Notes", "type": "longstring" }
+		]
+	}
+}

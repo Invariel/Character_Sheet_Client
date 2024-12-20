@@ -1,0 +1,159 @@
+/* Media styles. */
+@media (min-width: 1600px) {
+    .container, .container-lg, .container-md, .container-sm, .container-xl, .container-xxl {
+    	max-width: 2000px;
+    }
+}
+
+/* ID styles. */
+#MessageWindow
+{
+	background-color: grey;
+	height: 5%;
+	min-height: 50px;
+	max-height: 200px;
+	overflow-y: auto;
+}
+
+/* Element styles. */
+input
+{
+	width: 100%;
+	margin: 0;
+	padding: 0;
+}
+
+input[type="text"]
+	:disabled
+{
+	background-color: ghostwhite;
+	color: black;
+	opacity: 1;
+}
+
+span.stat
+{
+	animation-duration: 4s;
+	animation-iteration-count: infinite;
+
+	font-size: 75%;
+	letter-spacing: -0.30em;
+}
+
+span.stat:nth-of-type(even)
+{
+	animation-delay: 0.25s;
+}
+
+span.stat-normal
+{
+	animation-name: stat-normal;
+}
+
+span.stat-bonus
+{
+	animation-name: stat-bonus;
+}
+
+span.stat-empty
+{
+	animation-name: stat-empty;
+}
+
+table
+{
+	width: 100%;
+	display: inline-table;
+}
+
+
+/* Style styles. */
+.b_w
+{
+	color: white;
+	background-color: black;
+}
+
+.center
+{
+	margin: auto;
+}
+
+.groupBorder
+{
+	border: 5px double black;
+}
+
+.sectionHeader
+{
+	text-decoration: underline;
+	font-weight: bolder;
+	font-size: 125%;
+}
+
+.selectedTab
+{
+	border-top: 3px solid black;
+	border-left: 3px solid black;
+	border-right: 3px solid black;
+	border-bottom: 1px solid black;
+
+	box-shadow: 4px -3px darkslategrey;
+}
+
+.tab
+{
+	font-size: 80%;
+}
+
+.tr:nth-of-type(even)
+{
+	background-color: lightgray;
+}
+
+.tr:nth-of-type(odd)
+{
+	background-color: darkgray;
+}
+
+.unselectedTab
+{
+	border-top: 2px solid black;
+	border-left: 2px solid black;
+	border-right: 2px solid black;
+}
+
+.vertical
+{
+	text-orientation: mixed;
+	writing-mode: sideways-rl;
+}
+
+.width100
+{
+	width: 100%;
+}
+
+/* Animations */
+@keyframes stat-normal
+{
+	0% { color: indianred; }
+	50% { color: darkorange; }
+	100% { color: indianred; }
+}
+
+@keyframes stat-bonus
+{
+	0% { color: lightsteelblue; }
+	50% { color: steelblue; }
+	100% { color: lightsteelblue; }
+}
+
+@keyframes stat-empty
+{
+	0% { color: #000000; }
+	25% { color: #202020; }
+	50% { color: #404040; }
+	25% { color: #202020; }
+	100% { color: #000000; }
+}

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>Test</title>
+
+		<style>
+			div
+			{
+				border: 2px solid gold;
+				box-shadow: 2px solid lightgoldenrodyellow;
+				width: 100%;
+			}
+		</style>
+	</head>
+
+	<body>
+		<div id="One" onClick="Swap (this); return false;"><span>One</span></div>
+		<div id="Two" onClick="Swap (this); return false;"><span>Two</span></div>
+		<div id="Three" onClick="Swap (this); return false;"><span>Three</span></div>
+	</body>
+
+	<script>
+		let one = document.getElementById ("One");
+		let two = document.getElementById ("Two");
+		let three = document.getElementById ("Three");
+
+		let order = [ one, two, three ];
+
+		function Swap (div)
+		{
+			let place = order.findIndex (d => d == div);
+			let newplace = Math.min (place + 1, 2);
+
+			if (place != newplace)
+			{
+				order.splice (place, 1);
+				order.splice (newplace, 0, div);
+			}
+
+			Redraw();
+		}
+
+		function Redraw()
+		{
+			order.forEach (div => document.body.removeChild (div));
+			order.forEach (div => document.body.appendChild (div));
+		}
+	</script>
+</html>
