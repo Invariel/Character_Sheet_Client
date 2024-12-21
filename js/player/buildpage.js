@@ -152,5 +152,19 @@ function BuildTabbedContainer ()
 
 	*/
 
+	DrawInventoryPane ();
+	DrawEncounterPane ();
+	DrawNotesPane ();
+	DrawSkillsPane ();
+	DrawDemonsPane ();
+	DrawCompendiumPane ();
+
 	HighlightTab (tabRow.firstChild, tabRow)
 }
+
+function DrawInventoryPane () { }
+function DrawEncounterPane () { }
+function DrawNotesPane () { }
+function DrawSkillsPane () { }
+//function DrawDemonsPane () { }
+function DrawCompendiumPane () { }
