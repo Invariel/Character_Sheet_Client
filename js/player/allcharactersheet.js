@@ -9,11 +9,6 @@
 	]
 */
 
-const label_styles = [ "mx-0", "px-1", "align-middle", "b_w" ];
-const input_styles = [ "mx-0", "px-0" ];
-
-const humanWeaponRowHeaders = [ "Name", "Type", "Target", "Ammo", "TN", "Gear Power", "Base Power", "Total Power", "Element", "Notes" ];
-
 
 function a_BuildCharacterSheetSection (name)
 {

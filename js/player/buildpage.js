@@ -114,10 +114,8 @@ function BuildTabbedContainer ()
 	let tabRow = DivRow ();
 	let contentRow = DivRow ();
 
-	tabContainer.appendChild (tabRow);
-	tabContainer.appendChild (contentRow);
-
-	pageContainer.appendChild (tabContainer);
+	AddChildren (tabContainer, [ tabRow, BuildSpacerRow (), contentRow ]);
+	AddChildren (pageContainer, [ tabContainer ]);
 
 	tabs.forEach ((tabName) => {
 		let tab = Container (tabName + "View");

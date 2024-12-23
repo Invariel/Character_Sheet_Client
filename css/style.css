@@ -84,6 +84,28 @@ table
 	border: 5px double black;
 }
 
+.resistanceImage
+{
+	width: 35px;
+	height: 35px;
+}
+
+.resistanceName
+{
+	text-align: center;
+	border-left: 2px solid black;
+	border-top: 2px solid black;
+	border-right: 2px solid black;
+}
+
+.resistanceValue
+{
+	text-align: center;
+	border-left: 2px solid black;
+	border-bottom: 2px solid black;
+	border-right: 2px solid black;
+}
+
 .sectionHeader
 {
 	text-decoration: underline;
@@ -93,12 +115,12 @@ table
 
 .selectedTab
 {
-	border-top: 3px solid black;
-	border-left: 3px solid black;
-	border-right: 3px solid black;
-	border-bottom: 1px solid black;
+	border-top: 4px solid black;
+	border-left: 4px solid black;
+	border-right: 4px solid black;
+	border-bottom: 2px solid black;
 
-	box-shadow: 4px -3px darkslategrey;
+	box-shadow: 6px -4px darkslategrey;
 }
 
 .tab
@@ -118,9 +140,7 @@ table
 
 .unselectedTab
 {
-	border-top: 2px solid black;
-	border-left: 2px solid black;
-	border-right: 2px solid black;
+	border: 2px solid black;
 }
 
 .vertical
