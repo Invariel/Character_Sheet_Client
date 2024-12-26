@@ -1,12 +1,4 @@
-function CE (elementName)
-{
-	return document.createElement (elementName);
-}
 
-function Text (words)
-{
-	return document.createTextNode (words);
-}
 
 function AddClasses (domObject, classList)
 {
@@ -16,6 +8,70 @@ function AddClasses (domObject, classList)
 function AddClassesMult (domObjects, classList)
 {
 	domObjects.forEach ((domObject) => { AddClasses (domObject, classList) });
+}
+
+function AddChildren (container, elements)
+{
+	if (Array.isArray (elements))
+	{
+		elements.forEach ((element) => AddChildren (container, element));
+	}
+	else
+	{
+		container.appendChild (elements);
+	}
+}
+
+function DeleteAllChildren (container)
+{
+	while (container.firstChild !== undefined && container.firstChild !== null)
+	{
+		container.removeChild (container.firstChild);
+	}
+}
+
+function GetValue (key, array)
+{
+	let result = "";
+
+	array.forEach ((val) =>
+	{
+		if (val.Name === key)
+		{
+			result = val.Value;
+		}
+		else if (val.name === key)
+		{
+			result = val.value;
+		}
+	});
+
+	return result;
+}
+
+function Redraw (container, list)
+{
+	list.forEach (item => container.removeChild (item));
+	list.forEach (item => container.appendChild (item));
+}
+
+
+
+
+function CE (elementName, elementId)
+{
+	var element = document.createElement (elementName);
+	if (elementId !== undefined)
+	{
+		element.id = elementId;
+	}
+
+	return element;
+}
+
+function Text (words)
+{
+	return document.createTextNode (words);
 }
 
 function Container (divId)
@@ -114,25 +170,6 @@ function Option (DOMselect, optionValue)
 	DOMselect.appendChild (option);
 }
 
-function DeleteAllChildren (container)
-{
-	while (container.firstChild !== undefined && container.firstChild !== null)
-	{
-		container.removeChild (container.firstChild);
-	}
-}
-
-function AddChildren (container, elements)
-{
-	if (Array.isArray (elements))
-	{
-		elements.forEach ((element) => AddChildren (container, element));
-	}
-	else
-	{
-		container.appendChild (elements);
-	}
-}
 
 // May need to revise this with a way to figure out which list "element" is in.
 function MoveUp (list, element)
@@ -147,11 +184,7 @@ function MoveUp (list, element)
 	}
 }
 
-function Redraw (container, list)
-{
-	list.forEach (item => container.removeChild (item));
-	list.forEach (item => container.appendChild (item));
-}
+
 
 function WriteStatus (message, color)
 {

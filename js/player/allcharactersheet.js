@@ -265,17 +265,25 @@ function UpdateStatNumberVisualization (statName, statBlock)
 	DeleteAllChildren (statBlock);
 	let remaining = 40;
 
-	let baseStat = 0;
+	let baseStat = GetValue (statName, JsonData["stats_character"]);;
 	let bonusStat = CalculateEquipmentBonus (statName);
 
-	JsonData["stats_character"].forEach ((stat) => { if (stat.name == statName) { baseStat = stat.value; } });
+	let blocks = BuildStatBlocks (baseStat, bonusStat);
+
+	AddChildren (statBlock, blocks);
+}
+
+function BuildStatBlocks (baseStat, bonusStat)
+{
+	let statBlocks = [ ];
+	let remaining = 40;
 
 	for (let i = 1; i <= baseStat && remaining > 0; ++ i)
 	{
 		let span = CE ("span");
 		span.appendChild (Text ("▮"));
 		AddClassesMult ([ span ], [ "stat", "stat-normal" ]);
-		statBlock.appendChild (span);
+		statBlocks.push (span);
 
 		-- remaining;
 	}
@@ -285,7 +293,7 @@ function UpdateStatNumberVisualization (statName, statBlock)
 		let span = CE ("span");
 		span.appendChild (Text ("▮"));
 		AddClassesMult ([ span ], [ "stat", "stat-bonus" ]);
-		statBlock.appendChild (span);
+		statBlocks.push (span);
 
 		-- remaining;
 	}
@@ -295,10 +303,12 @@ function UpdateStatNumberVisualization (statName, statBlock)
 		let span = CE ("span");
 		span.appendChild (Text ("▯"));
 		AddClassesMult ([ span ], [ "stat", "stat-empty" ]);
-		statBlock.appendChild (span);
+		statBlocks.push (span);
 
 		-- remaining;
 	}
+
+	return statBlocks;
 }
 
 function UpdateStatPercent (statName, field)
