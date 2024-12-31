@@ -122,7 +122,7 @@ const skills = [
 	{ "Group": "Debuff", "Name": "War Cry", "MP": 40, "Potency": 0, "Element": "Support", "Effect": "All enemies reduce both their physical and magical power by 1d10; stacks until -40.  Offset by Tarukaja/Makakaja.", "Note": "" },
 	{ "Group": "Debuff", "Name": "Provoke", "MP": 20, "Potency": 0, "Element": "Support", "Effect": "All enemies reduce their resistances by 1d10 and increase both their physical and magical power by the same amount.  The debuff stacks until -40 and is offset by Rakukaja; the buffs stack until +40 and are offset by Tarunda.", "Note": "" },
 	{ "Group": "Debuff", "Name": "Debilitate", "MP": 48, "Potency": 0, "Element": "Support", "Effect": "All enemies reduce their physical power, magical power, hit rate, physical resist, and magical resist by 1d10; stacks until -40.  Offset by Tarukaja, Rakukaja, Sukukaja, and Makakaja.", "Note": "" },
-	{ "Group": "Support", "Name": "Focus", "MP": 5, "Potency": "-", "Element": "Unique", "Effect": "", "Note": "" },
+	{ "Group": "Support", "Name": "Focus", "MP": 5, "Potency": "-", "Element": "Unique", "Effect": "The caster doubles the total power of their next basic strike or physical attack.  The check for this auto-succeeds.", "Note": "" },
 	{ "Group": "Support", "Name": "Beast Eye", "MP": 0, "Potency": "-", "Element": "Unique", "Effect": "", "Note": "" },
 	{ "Group": "Support", "Name": "Dragon Eye", "MP": 0, "Potency": "-", "Element": "Unique", "Effect": "", "Note": "" },
 	{ "Group": "Support", "Name": "Foul Union", "MP": 0, "Potency": "-", "Element": "Unique", "Effect": "", "Note": "" },
@@ -145,7 +145,7 @@ const skills = [
 	{ "Group": "Lunge", "Name": "Hell Thrust", "HP": 20, "Potency": 25, "Element": "Physical", "Effect": "Deal Phys damage to 1 enemy.", "Note": "" },
 	{ "Group": "Lunge", "Name": "Berserk", "HP": 15, "Potency": 10, "Element": "Physical", "Effect": "Deal Phys damage to all enemies.", "Note": "" },
 	{ "Group": "Lunge", "Name": "Tempest", "HP": 25, "Potency": 30, "Element": "Physical", "Effect": "Deal Phys damage to all enemies.", "Note": "" },
-	{ "Group": "Lunge", "Name": "Hadest Blast", "HP": 33, "Potency": 50, "Element": "Physical", "Effect": "Deal Phys damage to all enemies.", "Note": "" },
+	{ "Group": "Lunge", "Name": "Hades Blast", "HP": 33, "Potency": 50, "Element": "Physical", "Effect": "Deal Phys damage to all enemies.", "Note": "" },
 	{ "Group": "Weapon", "Name": "Heat Wave", "HP": 13, "Potency": 22, "Element": "Physical", "Effect": "Deal Phys damage to all enemies.", "Note": "" },
 	{ "Group": "Weapon", "Name": "Blight", "HP": 33, "Potency": 43, "Element": "Physical", "Effect": "Deal Phys damage to all enemies; 20% chance to inflict Poison.", "Note": "" },
 	{ "Group": "Weapon", "Name": "Brutal Slash", "HP": 13, "Potency": 38, "Element": "Physical", "Effect": "Deal Phys damage to 1 enemy.", "Note": "" },
@@ -257,7 +257,7 @@ const skills = [
 	{ "Group": "Human", "Name": "Expert Dodge", "Potency": "-", "Element": "", "Effect": "Gain +5% to the TN of dodge checks.", "Note": "" }
 ];
 
-const talk_skills = [
+const talkSkills = [
 	{ "Name": "Scout", "Group": "Approach", "Mod": "20%", "Use": "Approach", "Impress": [ { "Speaker": "Adult", "Subject": "Woman" } ],"Offend": [ { "Speaker": "Child", "Subject": "Woman" } ],"Effect": "Begin negotiation with 1 enemy demon.  When used to gather info, gains 1 demon's info." },
 	{ "Name": "Kidnap", "Group": "Approach", "Mod": "20%", "Use": "Approach", "Impress": [ { "Speaker": "Youth / Adult", "Subject": "Child" } ],"Offend": [ { "Speaker": "Child", "Subject": "Youth, Adult" } ],"Effect": "Begin negotiation with 1 enemy demon.  When used to gather info, gains 1 demon's info." },
 	{ "Name": "Seduce", "Group": "Approach", "Mod": "20%", "Use": "Approach", "Impress": [ { "Speaker": "Female + Youth", "Subject": "Male" } ],"Offend": [ { "Speaker": "Male", "Subject": "Male" } ],"Effect": "Begin negotiation with 1 enemy demon.  When used to gather info, gains 1 demon's info." },

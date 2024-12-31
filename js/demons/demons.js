@@ -2,7 +2,7 @@ let analyzeList = [
 	"Vishnu", "Slime", "Uriel", "Pixie", "Pixie [Starter]", "Dís"
 ];
 
-let allAnalyzed = false;
+let allAnalyzed = true;
 
 let lastSortType = "";
 let sortDirection = 1;
@@ -183,17 +183,6 @@ function FillDemonTable ()
 	demonTable.appendChild (header);
 }
 
-
-/*
-
-	if (onlyAnalyzed && analyzeList.indexOf(demon.Name) == -1)
-	{
-		return false;
-	}
-
-
-*/
-
 function Show (demon)
 {
 	let nameFilter = document.getElementById ("search_demonName").value.toLowerCase();
@@ -291,8 +280,7 @@ function DrawDemonCharacterSheet ()
 	let demonCharacterSheetContainer = Container ("search_demon_character_sheet");
 	let headerRow = DivRow ();
 	let headerCol = DivCol (12);
-	let headerSpan = CE ("span");
-	headerSpan.id = "search_demon_header";
+	let headerSpan = CE ("span", "search_demon_header");
 	headerSpan.classList.add ("demon_search");
 
 	headerCol.appendChild (headerSpan);
@@ -321,7 +309,7 @@ function DrawDemonCharacterSheet ()
 	let resistanceNames = DivRow ();
 	let resistanceImages = DivRow ();
 
-	resistances.forEach ((resistance) => {
+	c_resistances.forEach ((resistance) => {
 		let labelCol = DivCol (1);
 		AddClassesMult ( [ labelCol ], [ "resistanceName" ]);
 
@@ -344,31 +332,73 @@ function DrawDemonCharacterSheet ()
 
 	// [ HP ] [ MP ] [ Drop ]
 
-	let statsRow = DivRow ();
-	let hpCols = BuildLabelAndField (1, 1, "search_demon_hp", "HP", "text");
-	let mpCols = BuildLabelAndField (1, 1, "search_demon_mp", "MP", "text");
-	let dropCols = BuildLabelAndField (1, 1, "search_demon_drop", "Drop", "text");
+	let statusRow = DivRow ();
+	let hpCols = [ DivCol (1), DivCol (1) ];
+	let mpCols = [ DivCol (1), DivCol (1) ];
+	let dropCols = [ DivCol (1), DivCol (2) ];
+
+	let hpLabel = Label ("search_demon_hp", "HP");
+	let hpValue = CE ("span", "search_demon_hp");
+	hpCols[0].appendChild (hpLabel);
+	hpCols[1].appendChild (hpValue);
+
+	let mpLabel = Label ("search_demon_mp", "MP");
+	let mpValue = CE ("span", "search_demon_mp");
+	mpCols[0].appendChild (mpLabel);
+	mpCols[1].appendChild (mpValue);
+
+	let dropLabel = Label ("search_demon_drop", "Drop");
+	let dropValue = CE ("span", "search_demon_drop");
+	dropCols[0].appendChild (dropLabel);
+	dropCols[1].appendChild (dropValue);
 
 	AddClassesMult ( [ hpCols [0], mpCols [0], dropCols [0] ], label_styles);
-	AddClassesMult ( [ hpCols [1], mpCols [1], dropCols [1] ], input_styles);
+	AddClassesMult ( [ hpCols [1], mpCols [1], dropCols [1] ], [ "left_padding" ]);
 
-	AddChildren (statsRow, [ hpCols, mpCols, dropCols ]);
+
+	AddChildren (statusRow, [ hpCols, mpCols, dropCols ]);
 
 	// Stats
+	let statRowPrefix = "search_demon_";
+
+	let strengthRow = StatRow ("Strength", statRowPrefix, false);
+	let magicRow = StatRow ("Magic", statRowPrefix, false);
+	let vitalityRow = StatRow ("Vitality", statRowPrefix, false);
+	let agilityRow = StatRow ("Agility", statRowPrefix, false);
+	let luckRow = StatRow ("Luck", statRowPrefix, false);
 
 
 
 	// Skills
 	let skillsRow = DivRow ();
-	// Then make a table, I guess.
+	let skillsHeader = DivCol (6);
+	let skillsLabel = Label (null, "Skills");
+	AddChildren (skillsHeader, [ skillsLabel ]);
+	AddClassesMult ([ skillsHeader ], label_styles);
 
+	let skillRows = [ ];
+	for (let i = 0; i < 3; ++ i)
+	{
+		let row = DivRow ();
+		skillRows.push (row);
+
+		for (let j = 0; j < 3; ++ j)
+		{
+			let skillName = DivCol (2);
+			skillName.id = "search_demon_skill_" + (i * 3 + j);
+			skillName.classList.add ("skillBorder");
+			skillName.addEventListener ("mouseover", () => { ShowSkillInformation (skillName); });
+			skillName.addEventListener ("mouseout", () => { DestroySkillPopup (); });
+			row.appendChild (skillName);
+		}
+	}
 
 	pictureCol.style.display = "inline-block";
 	dataCol.style.display = "inline-block";
 
-	AddChildren (dataCol, [ resistanceNames, resistanceImages, statsRow ]);
+	AddChildren (dataCol, [ resistanceNames, resistanceImages, statusRow, strengthRow, magicRow, vitalityRow, agilityRow, luckRow ]);
 
-	AddChildren (dataRow, [ pictureCol, dataCol ]);
+	AddChildren (dataRow, [ pictureCol, dataCol, skillsRow, skillRows ]);
 	AddChildren (demonCharacterSheetContainer, [ dataRow ]);
 }
 
@@ -392,6 +422,38 @@ function ShowDemonData (demon)
 	let demonMpField = document.getElementById ("search_demon_mp");
 	let demonDropField = document.getElementById ("search_demon_drop");
 
+
+	let demonStrengthField = document.getElementById ("search_demon_strength_base");
+	let demonMagicField = document.getElementById ("search_demon_magic_base");
+	let demonVitalityField = document.getElementById ("search_demon_vitality_base");
+	let demonAgilityField = document.getElementById ("search_demon_agility_base");
+	let demonLuckField = document.getElementById ("search_demon_luck_base");
+
+	let demonStrengthBlocks = document.getElementById ("search_demon_strength_blocks");
+	let demonMagicBlocks = document.getElementById ("search_demon_magic_blocks");
+	let demonVitalityBlocks = document.getElementById ("search_demon_vitality_blocks");
+	let demonAgilityBlocks = document.getElementById ("search_demon_agility_blocks");
+	let demonLuckBlocks = document.getElementById ("search_demon_luck_blocks");
+	
+	[
+		demonStrengthBlocks,
+		demonMagicBlocks,
+		demonVitalityBlocks,
+		demonAgilityBlocks,
+		demonLuckBlocks,
+	].forEach ((blocks) => {
+		DeleteAllChildren (blocks);
+	});
+
+	for (let i = 0; i < 9; ++ i)
+	{
+		let field = document.getElementById ("search_demon_skill_" + i)
+		field.skillName = "";
+		field.demonName = "";
+		DeleteAllChildren (field);
+	}
+
+
 	let isAnalyzed = analyzeList.includes (demon.Name);
 
 	let demonName = isAnalyzed ? demon.Name : "??";
@@ -400,27 +462,26 @@ function ShowDemonData (demon)
 
 	let demonImageFile = isAnalyzed ? "../images/demon_" + demonName.toLowerCase () + ".png" : "../images/demon_not analyzed.png";
 
-	let demonStrength = GetValue ("Strength", demon.Stats);
-	let demonMagic = GetValue ("Magic", demon.Stats);
-	let demonAgility = GetValue ("Agility", demon.Stats);
-	let demonVitality = GetValue ("Vitality", demon.Stats);
-	let demonLuck = GetValue ("Luck", demon.Stats);
-
-
-
+	let demonStrength = GetValue ("Strength", demon.Stats, "name", "value");
+	let demonMagic = GetValue ("Magic", demon.Stats, "name", "value");
+	let demonAgility = GetValue ("Agility", demon.Stats, "name", "value");
+	let demonVitality = GetValue ("Vitality", demon.Stats, "name", "value");
+	let demonLuck = GetValue ("Luck", demon.Stats, "name", "value");
 
 
 	let demonHp = isAnalyzed ? (demonVitality + demon.Level) * 6 : "??";
 	let demonMp = isAnalyzed ? (demonMagic + demon.Level) * 3 : "??";
-	let demonDrop = isAnalyzed ? (demon.Drop ?? "None") : "??";
+	let demonDrop = isAnalyzed ? (demon["Drop Items"] ?? "None") : "??";
 
-
-
+	let currentDemonSkills = GetElements (demon.Name, demonSkills, "Demon");
 
 	demonHeader.innerHTML = demonClan + " " + demonName + " - Level " + demonLevel;
 	demonImage.src = demonImageFile;
 
-	resistances.forEach ((resistance) => {
+	c_resistances.forEach ((resistance) => {
+		// Have to calculate the *actual* resistance based on the demon's skills.
+		// Vishnu as repel phys, for example, so that needs to be corrected.
+
 		let resistanceImage = document.getElementById ("search_demon_resistance_" + resistance + "_image");
 
 		let demonResistance = "";
@@ -428,20 +489,84 @@ function ShowDemonData (demon)
 		demon.Resistances.forEach ((r) => {
 			if (r.name == resistance)
 			{
-				demonResistance = r.value;
+				demonResistance = isAnalyzed ? r.value : "Unknown";
 			}
 		});
 
-		if (!isAnalyzed)
+		if (demonResistance != "Unknown")
 		{
-			demonResistance = "Unknown";
+			let resistanceShortName = resistance;
+			if (resistance == "Physical")
+			{
+				resistanceShortName = "Phys";
+			}
+			else if (resistance == "Electric")
+			{
+				resistanceShortName = "Elec";
+			}
+
+			let resistanceSkills = [ demonResistance ];
+
+			[ "Anti-" + resistanceShortName,
+			  "Null " + resistanceShortName,
+			  resistanceShortName + " Drain",
+			  resistanceShortName + " Repel" ].forEach ((res) => {
+				let skill = GetValue (res, currentDemonSkills, "Skill Name", "Skill Name");
+				if (skill !== null && skill !== undefined && skill !== "")
+				{
+					resistanceSkills.push (skill);
+				}
+			});
+
+			demonResistance = GetBestResistance (resistanceSkills, resistanceShortName);
 		}
 
-		resistanceImage.src = resistanceIcons [demonResistance];
+		resistanceImage.src = c_resistanceIcons [demonResistance];
 	});
 
-	demonHpField.value = demonHp;
-	demonMpField.value = demonMp;
-	demonDropField.value = demonDrop;
+	demonHpField.innerHTML = demonHp;
+	demonMpField.innerHTML = demonMp;
+	demonDropField.innerHTML = demonDrop;
 
+	demonStrengthField.innerHTML = isAnalyzed ? demonStrength : "??";
+	demonMagicField.innerHTML = isAnalyzed ? demonMagic : "??";
+	demonVitalityField.innerHTML = isAnalyzed ? demonVitality : "??";
+	demonAgilityField.innerHTML = isAnalyzed ? demonAgility : "??";
+	demonLuckField.innerHTML = isAnalyzed ? demonLuck : "??";
+
+	AddChildren (demonStrengthBlocks, BuildStatBlocks (isAnalyzed ? demonStrength : 0, 0));
+	AddChildren (demonMagicBlocks, BuildStatBlocks (isAnalyzed ? demonMagic : 0, 0));
+	AddChildren (demonVitalityBlocks, BuildStatBlocks (isAnalyzed ? demonVitality : 0, 0));
+	AddChildren (demonAgilityBlocks, BuildStatBlocks (isAnalyzed ? demonAgility : 0, 0));
+	AddChildren (demonLuckBlocks, BuildStatBlocks (isAnalyzed ? demonLuck : 0, 0));
+
+	if (isAnalyzed)
+	{
+		for (let i = 0; i < 9; ++ i)
+		{
+			let field = document.getElementById ("search_demon_skill_" + i);
+			if (currentDemonSkills[i] !== undefined)
+			{
+				field.appendChild (Text (currentDemonSkills[i]["Skill Name"]));
+				field.demonName = demonName;
+				field.skillName = currentDemonSkills[i]["Skill Name"];
+			}
+			else
+			{
+				field.innerHTML = "&nbsp;";
+				field.demonName = demonName;
+				field.skillName = "";
+			}
+		}
+	}
+	else
+	{
+		for (let i = 0; i < 9; ++ i)
+		{
+			let field = document.getElementById ("search_demon_skill_" + i);
+			field.appendChild (Text ("??"));
+			field.demonName = "??";
+			field.skillName = "";
+		}
+	}
 }

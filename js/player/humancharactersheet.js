@@ -1,256 +1,323 @@
+/* Human Character Sheet */
+
 /*
-race_character								Option				Character's race
-name_character								Text				Character's name
-gender_character							Text				Character's gender
-age_character								Number				Character's age
+	[ Character Block ]
+	Name, Race
+	Level | Exp | TNL (calculated) | Gender | Age | Subclass
+	Spacer
+	Background 1 | Background 2 | Contact
+	Spacer
+	Lawful | Chaos | Light | Neutral | Dark | Hee-Ho
 
-subclass_character							Text (list?)		Character's subclass (defined in book, maybe talk with GM)
-background1_character						Text				Character's background 1 (defined in book, maybe talk with GM)
-background2_character						Text				Character's background 2 (defined in book, maybe talk with GM)
-contact_character							Text				Character's contact (defined in book, maybe talk with GM)
+	[ Endorsements Block ]
+	Needs a name + a value, and a listener for creating more of them.
 
-level_character								Number				Character's level
-exp_character								Number				Character's current experience
+	[ Stats Block ]
+	HP | Max HP (calculated) | some blank | Physical Power | Physical Resist
+	MP | Max MP (calculated) | some blank | Magical Power | Magical Resist
+	Spacer
+	Resistances
+	Spacer
+	Raw Stats | some blank | Target Numbers
+	Strength | Physical Attack (calculated)
+	Magic | Magical Attack (calculated)
+	Vitality | Save TN (calculated)
+	Agility | Dodge TN (calculated)
+	Luck | Negotiation TN (calculated)
 
-endorsements_character						Array				Each is of type { "name": "text", "value": number }
-alignments_character						Array				Each is of type { "name": "text", "value": number }
+	[ Skills Block ] -- note that for humans this is basically weapon attacks.  Humans can learn "real" skills, that should go into its own block of eight.
+	Basic Strike
+	Space for a weapon attack, generate more lines based on entry in previous line
+	Spacer
+	Space for eight magic skills
 
-hp_character								Number				Player's current HP.  Max HP is raw math.
-mp_character								Number				Player's current MP.  Max MP is raw math.
-
-stats_character								Array				Each is of type { "name": "text", "value": number}
-
-By using the same schema for all of the arrays, I only need one unroll method.
+	[ Unequipped Skills ]
+	In case this happens.
 */
 
-
-function h_SaveCharacter ()
+function DisplayHumanCharacterSheet()
 {
-	// "Save" in this case means "persist to the JSON object".
-	// Do this on a timer/interval (every second).
+	FillHumanCharacterSheet ();
 }
 
-function h_LoadCharacter ()
-{
-	// "Load" in this case means "fill in the fields based on the JSON object".
-	// That will happen as a result of a GM action forcing data to the player's page,
-	// or as a result of connecting.
 
-	// Block field updates until the load is over.
+// Make this the entry point, actually.
+function FillHumanCharacterSheet ()
+{
+	DrawHumanCharacterSheet ();
+
+	// Painstakingly fill in values.
+	FillCharacterSheet ("Human");
+
+	WriteToNextLevel ();
+	ResizeAlignments ();
+	DrawMaxHp ();
+	DrawMaxMp ();
 }
 
-function DisplayHumanCharacterSheet ()
+function DrawHumanCharacterSheet ()
 {
-	let playerView = document.getElementById ("PlayerView");
+	DeleteAllChildren (PlayerView ());
 
-	let characterContainer = a_BuildCharacterSheetSection ("Character");
-	let characterElements = h_GenerateCharacterElements ();
-	AddChildren (characterContainer, characterElements);
+	let sections = BuildHumanCharacterSheet ();
 
-	let endorsementsContainer = a_BuildCharacterSheetSection ("Endorsements");	// Let this get populated later by player data and a + button.
-	let statsContainer = a_BuildCharacterSheetSection ("Stats");
-	let statsDivs = h_BuildStatsBlock();
-	AddChildren (statsContainer, statsDivs);
-
-	let skillsContainer = a_BuildCharacterSheetSection ("Skills");
-	let playerSkills = a_BuildSkillsSection ("Human");
-	AddChildren (skillsContainer, playerSkills);
-
-	let unequippedSkillsContainer = a_BuildCharacterSheetSection ("Unequipped Skills");
-
-
-	[
-		characterContainer,
-		endorsementsContainer,
-		statsContainer,
-		skillsContainer,
-		unequippedSkillsContainer
-	].forEach ((container) => {
-		playerView.appendChild (container);
-		playerView.appendChild (BuildSpacerRow ());
+	sections.forEach ((section) => {
+		AddChildren (PlayerView (), [ section, BuildSpacerRow () ]);
 	});
 }
 
-/*
-
-+=======================+===================+
-| Name/Gender/Age block | Alignment Points  |
-+-----------------------+                   |
-| Background block      |                   |
-+-----------------------+                   |
-| Level, Exp, Endorse   | Fate Points       |
-+=======================+===================+
-
-*/
-function h_GenerateCharacterElements ()
+function BuildHumanCharacterSheet ()
 {
-	let nameRow = h_BuildNameRow ();
-	let detailsRow = h_BuildDetailsRow ();
-	let backgroundRow = h_BuildBackgroundRow ();
-	let alignmentRow = a_BuildAlignmentRow ();
-
-
-	characterElements = [ ];
-	characterElements.push (nameRow);
-	characterElements.push (detailsRow);
-	characterElements.push (BuildSpacerRow ());
-	characterElements.push (backgroundRow);
-	characterElements.push (alignmentRow);
-
-	return characterElements;
+	return [
+		h_BuildCharacterPanel (),
+		h_BuildEndorsementsPanel (),
+		h_BuildStatsPanel (),
+		h_BuildHumanSkillsPanel (),
+		h_BuildSkillsPanel (),
+		a_BuildUnequippedSkillsPanel ()
+	];
 }
 
-function h_BuildNameRow ()
+function h_BuildCharacterPanel ()
 {
-	let nameRow = DivRow ();
-	let nameDivs = BuildLabelAndField (1, 9, "name_character", "Name", "text");
+	let panel = a_BuildCharacterSheetSection ("Character");
 
-	let raceLabelDiv = DivCol (1);
-	raceLabelDiv.appendChild (Label ("race_character", "Race"));
+	let nameAndRaceRow = h_BuildNameAndRaceRow ();
+	let levelGenderAgeSubclassRow = h_BuildLevelGenderAgeSubclassRow();
+	let backgroundsRow = h_BuildBackgroundsRow ();
+	let alignmentRow = h_BuildAlignmentRow ();
 
-	let raceDropdownDiv = DivCol (1);
-	raceDropdownDiv.appendChild (a_BuildRaceDropdown ());
+	AddChildren (panel, [ nameAndRaceRow, backgroundsRow, BuildSpacerRow (), levelGenderAgeSubclassRow, alignmentRow ]);
 
-	AddClassesMult ( [ nameDivs[0], raceLabelDiv ], label_styles);
-	AddClassesMult ( [ nameDivs[1] ], input_styles);
-
-	AddChildren (nameRow, [ nameDivs, raceLabelDiv, raceDropdownDiv ]);
-
-	return nameRow;
+	return panel;
 }
 
-function h_BuildPersonalDetails ()
+function h_BuildNameAndRaceRow ()
 {
-	let genderDivs = BuildLabelAndField (1, 1, "gender_character", "Gender", "text");
-	let ageDivs = BuildLabelAndField (1, 1, "age_character", "Age", "text");
-	let subclassDivs = BuildLabelAndField (1, 1, "subclass_character", "Subclass", "text");
+	let nameAndRaceRow = DivRow ();
+	let nameDivs = BuildLabelAndValue (1, 9, "player_Name", "Name", "input", "text");
 
-	AddClassesMult ( [ genderDivs[0], ageDivs[0], subclassDivs[0] ], label_styles);
-	AddClassesMult ( [ genderDivs[1], ageDivs[1], subclassDivs[1] ], input_styles);
+	let raceDivs = [ DivCol (1), DivCol (1) ];
+	let raceLabel = Label ("player_race", "Race");
+	AddChildren (raceDivs[0], raceLabel);
 
-	return [ genderDivs, ageDivs, subclassDivs ];	
+	let races = a_BuildRaceDropdown ();
+	AddChildren (raceDivs[1], races);
+
+	SaveToJsonData (nameDivs[1].firstChild);
+
+	AddClassesMult ([ nameDivs [0], raceDivs [0] ], label_styles);
+	AddClassesMult ([ nameDivs [1], raceDivs [1] ], input_styles);
+
+	AddChildren (nameAndRaceRow, [ nameDivs, raceDivs ]);
+
+	return nameAndRaceRow;
 }
 
-function h_BuildDetailsRow ()
+function h_BuildLevelGenderAgeSubclassRow ()
 {
-	let detailsRow = DivRow ();
+	let levelGenderAgeSubclassRow = DivRow ();
 
-	let personalDetails = h_BuildPersonalDetails ();
-	let levelDetails = a_BuildLevelDetails ("Human");
+	let levelDivs = BuildLabelAndValue (1, 1, "player_Level", "Level", "input", "number");
+	levelDivs[1].firstChild.min = 1;
+	levelDivs[1].firstChild.max = 100;
 
-	AddChildren (detailsRow, [ levelDetails, personalDetails ]);
+	let expDivs = BuildLabelAndValue (1, 1, "player_Experience", "Experience", "input", "number");
+	expDivs[1].firstChild.min = 0;
+	expDivs[1].firstChild.max = 1000000;
 
-	return detailsRow;
+	let nextDivs = BuildLabelAndValue (1, 1, "player_To_Next_Level", "Next", "span");
+	let genderDivs = BuildLabelAndValue (1, 1, "player_Gender", "Gender", "input", "text");
+	let ageDivs = BuildLabelAndValue (1, 1, "player_Age", "Age", "input", "number");
+	let subclassDivs = BuildLabelAndValue (1, 1, "player_Subclass", "Subclass", "input", "type");
+
+	SaveToJsonData (levelDivs[1].firstChild);
+	SaveToJsonData (expDivs[1].firstChild);
+	SaveToJsonData(genderDivs[1].firstChild);
+	SaveToJsonData(ageDivs[1].firstChild);
+	SaveToJsonData(subclassDivs[1].firstChild);
+
+	AffectAnotherElement (levelDivs[1].firstChild, null, WriteToNextLevel);
+	AffectAnotherElement (expDivs[1].firstChild, null, WriteToNextLevel);
+	AffectAnotherElement (levelDivs[1].firstChild, null, CalculateMaxHp);
+	AffectAnotherElement (levelDivs[1].firstChild, null, CalculateMaxMp);
+
+	AddClassesMult ([ levelDivs[0], expDivs[0], nextDivs[0], genderDivs[0], ageDivs[0], subclassDivs[0] ], label_styles);
+	AddClassesMult ([ levelDivs[1], expDivs[1], nextDivs[1], genderDivs[1], ageDivs[1], subclassDivs[1] ], input_styles);
+
+	AddChildren (levelGenderAgeSubclassRow, [ levelDivs, expDivs, nextDivs, genderDivs, ageDivs, subclassDivs ]);
+
+	return levelGenderAgeSubclassRow;
 }
 
-function h_BuildBackgroundRow ()
+function h_BuildBackgroundsRow ()
 {
-	let entireBackgroundRow = DivRow ();
+	let backgroundsRow = DivRow ();
 
-	let background1Divs = BuildLabelAndField (1, 3, "background1_character", "Background 1", "text");
-	let background2Divs = BuildLabelAndField (1, 3, "background2_character", "Background 2", "text");
-	let contactDivs = BuildLabelAndField (1, 3, "contact_character", "Contact", "text");
+	let background1Divs = BuildLabelAndValue (1, 3, "player_Background 1", "Background 1", "input", "text");
+	let background2Divs = BuildLabelAndValue (1, 3, "player_Background 2", "Background 2", "input", "text");
+	let contactDivs = BuildLabelAndValue (1, 3, "player_Contact", "Contact", "input", "text");
 
-	AddClassesMult ( [ background1Divs[0], background2Divs[0], contactDivs[0] ], label_styles);
-	AddClassesMult ( [ background1Divs[1], background2Divs[1], contactDivs[1] ], input_styles);
+	AddClassesMult ([ background1Divs[0], background2Divs[0], contactDivs[0] ], label_styles);
+	AddClassesMult ([ background1Divs[1], background2Divs[1], contactDivs[1] ], input_styles);
 
-	AddChildren (entireBackgroundRow, [ background1Divs, background2Divs, contactDivs ]);
+	AddChildren (backgroundsRow, [ background1Divs, background2Divs, contactDivs ]);
 
-	return entireBackgroundRow;
+	return backgroundsRow;
 }
 
-function h_BuildStatsBlock ()
+function h_BuildAlignmentRow ()
 {
-	let healthTitleRow = DivRow ();
+	let alignmentRow = DivRow ();
+
+	c_alignments.forEach ((alignment) => {
+		let columns = BuildLabelAndValue (1, 1, "player_alignment_" + alignment, alignment, "input", "number");
+		columns[0].firstChild.id = "player_alignment_" + alignment + "_label";
+
+		AddClassesMult ([ columns[0] ], [ label_styles, "alignment" ]);
+		AddClassesMult ([ columns[1] ], input_styles);
+
+		SaveToJsonDataArrayValue (columns[1].firstChild, JsonData["Alignments"], alignment);
+		AffectAnotherElement (columns[1].firstChild, null, ResizeAlignments);
+
+		AddChildren (alignmentRow, [ columns ]);
+	});
+
+	return alignmentRow;
+}
+
+function h_BuildEndorsementsPanel ()
+{
+	let panel = a_BuildCharacterSheetSection ("Endorsements");
+
+	// Call a_BuildEndorsement (factionName, factionPoints) to create an endorsement.
+
+	return panel;
+}
+
+function h_BuildStatsPanel ()
+{
+	let panel = a_BuildCharacterSheetSection ("Stats");
+
 	let hpRow = DivRow ();
+	let hpDivs = BuildLabelAndValue (1, 1, "player_HP", "HP", "input", "number");
+	hpDivs[1].firstChild.min = 0;
+	let maxHpSpan = CE ("span", "player_MaxHP");
+
+	AddChildren (hpDivs[1], [ maxHpSpan ]);
+
+
+	let physicalPowerDivs = BuildLabelAndValue (1, 1, "player_PhysicalPower", "Physical Power", "span");
+	let physicalResistDivs = BuildLabelAndValue (1, 1, "player_PhysicalResist", "Physical Resist", "span");
+
+
+
 	let mpRow = DivRow ();
+	let mpDivs = BuildLabelAndValue (1, 1, "player_MP", "MP", "input", "number");
+	mpDivs[1].firstChild.min = 0;
+	let maxMpSpan = CE ("span", "player_MaxMP");
+
+	AddChildren (mpDivs[1], [ maxMpSpan ]);
+
+	let magicalPowerDivs = BuildLabelAndValue (1, 1, "player_MagicalPower", "Magical Power", "span");
+	let magicalResistDivs = BuildLabelAndValue (1, 1, "player_MagicalResist", "Magical Resist", "span");
 
 
 
-	// Build out the HP row.
-	let healthTitleCol = DivCol (3);
-	let healthTitleLabel = Label (null, "Vitals");
-	AddClassesMult ([ healthTitleLabel ], label_styles);
-	healthTitleCol.appendChild (healthTitleLabel);
+	AddClassesMult ([ hpDivs[0], mpDivs[0], physicalPowerDivs[0], physicalResistDivs[0], magicalPowerDivs[0], magicalResistDivs[0] ], label_styles);
+	AddClassesMult ([ hpDivs[1], mpDivs[1], physicalPowerDivs[1], physicalResistDivs[1], magicalPowerDivs[1], magicalResistDivs[1] ], input_styles);
+	AddClassesMult ([ hpDivs[1].firstChild, mpDivs[1].firstChild, maxHpSpan, maxMpSpan ], "w5");
 
-	let hp = BuildLabelAndField (1, 1, "hp_character", "HP", "number");
-	let physicalPower = BuildLabelAndField (1, 1, "physicalPower_character", "Physical Power", "number");
-	let physicalResist = BuildLabelAndField (1, 1, "physicalResist_character", "Physical Resist", "number");
-
-	AddClassesMult ([ hp[0], physicalPower[0], physicalResist[0] ], label_styles);
-	AddClassesMult ([ hp[1], physicalPower[1], physicalResist[1] ], input_styles);
-
-	let hpMaxCol = DivCol (1);
-	let hpMax = CE ("input");
-	hpMax.id = "hp_max_character";
-	hpMax.type = "text";
-	hpMax.value = "/ 5";
-	hpMax.disabled = true;
-	hpMaxCol.appendChild (hpMax);
-
-	AddChildren (hpRow, [ hp, [ hpMaxCol ], DivCol (3), physicalPower, physicalResist ]);
+	AddChildren (hpRow, [ hpDivs, DivCol (4), physicalPowerDivs, physicalResistDivs ]);
+	AddChildren (mpRow, [ mpDivs, DivCol (4), magicalPowerDivs, magicalResistDivs ]);
 
 
 
-	// Build out the MP row.
-	let magicTitleCol = DivCol (3);
-	let magicTitleLabel = Label (null, "Vitals");
-	AddClassesMult ([ magicTitleLabel ], label_styles);
-	magicTitleCol.appendChild (magicTitleLabel);
-
-	let mp = BuildLabelAndField (1, 1, "mp_character", "MP", "number");
-	let magicPower = BuildLabelAndField (1, 1, "magicPower_character", "Magic Power", "number");
-	let magicResist = BuildLabelAndField (1, 1, "magicResist_character", "Magic Resist", "number");
-
-	AddClassesMult ([ mp[0], magicPower[0], magicResist[0] ], label_styles);
-	AddClassesMult ([ mp[1], magicPower[1], magicResist[1] ], input_styles);
-
-	let mpMaxCol = DivCol (1);
-	let mpMax = CE ("input");
-	mpMax.id = "mp_max_character";
-	mpMax.type = "text";
-	mpMax.value = "/ 10";
-	mpMax.disabled = true;
-	mpMaxCol.appendChild (mpMax);
-
-	AddChildren (mpRow, [ mp, [ mpMaxCol ], DivCol (3), magicPower, magicResist ]);
 
 
+	AffectAnotherElement (hpDivs[1].firstChild, null, () => {
+		ColorSpan (hpDivs[1].firstChild, hpDivs[1].firstChild.value, a_CalculateMaxHp ());
+	});
 
-	// Build out the stats title row.
-	let statsTitleRow = DivRow ();
-	let rawStatsHeader = DivCol (6);
-	let rawStatsLabel = Label (null, "Raw Stats");
+	AffectAnotherElement (mpDivs[1].firstChild, null, () => {
+		ColorSpan (mpDivs[1].firstChild, mpDivs[1].firstChild.value, a_CalculateMaxMp ());
+	})
 
-	let targetNumberHeader = DivCol (2);
-	let targetNumberLabel = Label (null, "Target Numbers");
-	AddClassesMult ([ rawStatsHeader, targetNumberHeader ], label_styles);
+	let statsLabelRow = DivRow ();
 
-	rawStatsHeader.appendChild (rawStatsLabel);
-	targetNumberHeader.appendChild (targetNumberLabel);
+	let strengthRow = BuildStatRow ("Strength", "Physical Attack");
+	let magicRow = BuildStatRow ("Magic", "Magic Attack");
+	let vitalityRow = BuildStatRow ("Vitality", "Save TN");
+	let agilityRow = BuildStatRow ("Agility", "Dodge TN");
+	let luckRow = BuildStatRow ("Luck", "Negotiation TN");
 
-	AddChildren (statsTitleRow, [ rawStatsHeader, targetNumberHeader ]);
+	AddChildren (panel, [ hpRow, mpRow, BuildSpacerRow (), statsLabelRow, strengthRow, magicRow, vitalityRow, agilityRow, luckRow ]);
 
-	let strength = a_BuildStatLine ("Strength", "Physical Attack", false);
-	let magic = a_BuildStatLine ("Magic", "Magic Attack", false);
-	let vitality = a_BuildStatLine ("Vitality", "Save TN", false);
-	let agility = a_BuildStatLine ("Agility", "Dodge TN", false);
-	let luck = a_BuildStatLine ("Luck", "Negotiation TN", false);
 
-	return [ healthTitleRow, hpRow, mpRow, BuildSpacerRow (), statsTitleRow, strength, magic, vitality, agility, luck ];
+	return panel;
 }
 
+function BuildStatRow (statName, tnDescription)
+{
+	let statsPart = StatRow (statName, "player_", true);
+	let statBlocks = BuildStatBlocks (GetValue (statName, JsonData["Stats"], "Name", "Value"), CalculateEquipmentBonus (statName));
+
+	let statInput = CE ("input", "player_" + statName);
+	statInput.minValue = 0;
+	statInput.maxValue = 40;
+
+	let targetNumbersCols = BuildLabelAndValue (1, 1, "player_" + statName + "_tn", tnDescription, "span");
 
 
-/*
-	HP | # | Physical Power | # | Physical Resist | #
-	MP | # | Magic Power    | # | Magic Resist    | #
 
-    Raw Stats -----------+ Target Numbers --------------------+
-	Str | 12 | =(12+5)*5 | Physical Attack   | =Str%
-	Mag | 11 | =(11+5)*5 | Magic Attack      | =Mag%
-	Vit |  9 | =(9+5)*5  | Save TN           | =Vit%
-	Agi | 15 | =(15+5)*5 | Dodge TN          | =Agi+10
-	Luc | 11 | =(11+5)*5 | Negotiation TN    | =(Luc*2)+20
-	-----------------------------------------------------------
-*/	
+
+	SaveToJsonDataArrayValue (statInput, JsonData["Stats"], statName);
+
+	// If the stat is Strength, it also needs to update Physical Power and Physical Resist.
+	// If the stat is Magic, it also needs to update Magical Power, Magical Resist, and max MP.
+	// If the stat is Vitality, it also needs to update max HP.
+
+	AffectAnotherElement (statInput, document.getElementById ("player_" + statName + "_blocks"), () => {
+		BuildStatBlocks (GetValue (statName, JsonData["Stats"], "Name", "Value"), CalculateEquipmentBonus (statName));
+	});
+
+	AffectAnotherElement (statInput, targetNumbersCols[1], () => { CalculateTN (statName, statInput.value + CalculateEquipmentBonus (statName)); })
+
+	statsPart.children[1].insertBefore (statInput, statsPart.children[1].firstChild);
+
+	AddChildren (statsPart.children[2], statBlocks);
+	AddChildren (statsPart, [ DivCol (1), targetNumbersCols ]);
+
+	AddClassesMult ([ statInput ], "w3");
+	AddClassesMult ([ statsPart.firstChild, targetNumbersCols[0] ], label_styles);
+	AddClassesMult ([ statsPart.children[1], statsPart.children[2], targetNumbersCols[1] ], input_styles);
+
+	return statsPart;
+}
+
+function h_BuildHumanSkillsPanel ()
+{
+	let panel = a_BuildCharacterSheetSection ("Weapons");
+
+	return panel;
+}
+
+function h_BuildSkillsPanel ()
+{
+	let panel = a_BuildCharacterSheetSection ("Skills");
+
+	return panel;
+}
+
+function a_BuildUnequippedSkillsPanel ()
+{
+	let panel = a_BuildCharacterSheetSection ("Unequipped Skills");
+
+	return panel;
+}
+
+// Look through JsonData["Gear"] (equipped) and JsonData["Weapons"] to get stat bonuses.
+function CalculateEquipmentBonus (statName)
+{
+	return 0;
+}

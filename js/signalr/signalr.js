@@ -125,3 +125,13 @@ async function UpdateGMScreen ()
 {
 	await connection.invoke ("UpdateGMScreen");
 }
+
+async function ReceiveDM (message)
+{
+	WriteStatus (message, "white");
+}
+
+async function SendDM (playerName, message)
+{
+	await connection.invoke ("SendDM", [ playerName, message ]);
+}

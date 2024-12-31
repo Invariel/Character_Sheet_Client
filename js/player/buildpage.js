@@ -81,10 +81,26 @@ function LocalUpdatePlayerScreen () { }
 
 function BuildCharacterSheet ()
 {
+	BuildTabbedContainer ();
+
 	if (JsonData["new"] == true)
 	{
-		BuildTabbedContainer ();
 		DisplayHumanCharacterSheet ();
+	}
+	else
+	{
+		switch (JsonData["Race"])
+		{
+			case "Human":
+				DisplayHumanCharacterSheet ();
+				break;
+			case "Demon":
+				DisplayDemonCharacterSheet ();
+				break;
+			case "Fiend":
+				DisplayFiendCharacterSheet ();
+				break;
+		}
 	}
 }
 

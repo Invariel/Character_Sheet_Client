@@ -9,6 +9,16 @@
 	]
 */
 
+// Player views
+function PlayerView () { return document.getElementById ("PlayerView"); }
+function InventoryView () { return document.getElementById ("InventoryView"); }
+function EncounterView () { return document.getElementById ("EncounterView"); }
+function NotesView () { return document.getElementById ("NotesView"); }
+function SkillsView () { return document.getElementById ("SkillsView"); }
+function DemonsView () { return document.getElementById ("DemonsView"); }
+function CompendiumView () { return document.getElementById ("CompendiumView"); }
+
+
 
 function a_BuildCharacterSheetSection (name)
 {
@@ -29,10 +39,10 @@ function a_BuildCharacterSheetSection (name)
 function a_BuildRaceDropdown ()
 {
 	var race_character = CE ("select");
-	race_character.id = "race_character";
-	race_character.name = "race_character";
+	race_character.id = "player_Race";
+	race_character.name = "player_Race";
 	race_character.addEventListener ("change", () => {
-		JsonData ["race_character"] = race_character.value;
+		JsonData ["Race"] = race_character.value;
 
 		DeleteAllChildren (document.getElementById ("PlayerView"));
 
@@ -119,7 +129,7 @@ function a_BuildSkillsSection (className)
 		AddClassesMult ([ titleColumn ], [ "b_w", "vertical" ]);
 
 		let weaponHeaderRow = DivRow ();
-		humanWeaponRowHeaders.forEach ((header) => {
+		c_humanWeaponRowHeaders.forEach ((header) => {
 			let headerCol = DivCol (header == "Notes" ? 2 : 1);
 			headerCol.appendChild (Text (header));
 			AddClassesMult ([ headerCol ], [ "mx-0", "px-0", "b_w" ]);
@@ -149,7 +159,7 @@ function a_BuildHumanWeaponRow (isBasicStrike)
 	let weaponRow = DivRow ();
 
 	// Now the blank row.
-	humanWeaponRowHeaders.forEach ((header) => {
+	c_humanWeaponRowHeaders.forEach ((header) => {
 		let weaponCol = DivCol (header == "Notes" ? 2 : 1);
 		let field = CE ("input");
 
@@ -178,30 +188,33 @@ function a_BuildStatLine (statName, tnName, raceName)
 
 	// Build the row.
 	let statRow = DivRow ();
-	let statName_l = statName.toLowerCase();
 
 	let statNameLabelCol = DivCol (1);
 	let statCalculationCol = DivCol (1);
 	let statBlocksCol = DivCol (3);
 	let statPercentCol = DivCol (1);
 
+	let baseId = "player_" + statName;
+
 	// [ Stat Name Label ]
-	let statNameLabel = Label (statName_l + "_character", statName);
+	let statNameLabel = Label (baseId + "_base", statName);
 	statNameLabelCol.appendChild (statNameLabel);
 
+	let actualStatValue = GetValue(statName, JsonData["Stats"], "Name", "Value") ?? 1
+
 	// [ # + mag/eq = tot ]
-	let actualStatNumber = Number (statName_l + "_character", 1, 40, 1);
+	let actualStatNumber = Number (baseId + "_base", 1, 40, actualStatValue);
 	actualStatNumber.style.width = "3em";
 	// Add an on change event handler.
 
 	let statBonus = CE ("span");
-	statBonus.id = statName_l + "_bonus";
+	statBonus.id = baseId + "_bonus";
 	statBonus.appendChild (Text (" + 0 "));
 	// Will an on change event handler work here, or does it go into the "when calculating, do stuff" code?
 	// Or does it go into "equipping shit" code? May as well try it.  Add an on change event handler.
 
 	let statTotal = CE ("span");
-	statTotal.id = statName_l + "_total";
+	statTotal.id = baseId + "_total";
 	statTotal.appendChild (Text (" = 1"));
 	// Will an on change event handler work here, or does it go into the "when calculating, do stuff" code?
 	// May as well try it.  Add an on change event handler.
@@ -210,15 +223,15 @@ function a_BuildStatLine (statName, tnName, raceName)
 
 	// [ Blocks ]
 	let statBlocks = CE ("p");
-	statBlocks.id = statName_l + "_blocks";
+	statBlocks.id = baseId + "_blocks";
 	statBlocksCol.appendChild (statBlocks);
 
 	// [ Percent ]
-	let statPercent = Number (statName_l + "Percent_character", 1, null, 1);
+	let statPercent = Number (baseId + "_Percent", 1, null, 1);
 	statPercent.style.disabled = true;
 	statPercentCol.appendChild (statPercent);
 
-	let statTNs = BuildLabelAndField (1, 1, statName_l + "TargetNumber_character", tnName, "number");
+	let statTNs = BuildLabelAndField (1, 1, baseId + "_TargetNumber", tnName, "number");
 
 	AddClassesMult ( [ statNameLabelCol, statTNs [0] ], label_styles);
 	AddClassesMult ( [ actualStatNumber, statPercent, statTNs [1] ], input_styles);
@@ -227,23 +240,43 @@ function a_BuildStatLine (statName, tnName, raceName)
 	actualStatNumber.style.width = "3em";
 
 	actualStatNumber.addEventListener ("change", () => {
-		JsonData["stats_character"].forEach ((stat) => { if (stat.name == statName_l) { stat.value = actualStatNumber.value; } });
+		UpdateValue (statName, JsonData["Stats"], "Name", "Value", actualStatNumber.value);
 
-		UpdateStatNumberVisualization (statName_l, statBlocks);
-		UpdateStatPercent (statName_l, statPercent);
+		UpdateStatNumberVisualization (statName, statBlocks);
+		UpdateStatPercent (statName, statPercent);
 	});
 
 	statBonus.addEventListener ("change", () => {
-		UpdateStatNumberVisualization (statName_l, statBlocks);
-		UpdateStatPercent (statName_l, statPercent);
+		UpdateStatNumberVisualization (statName, statBlocks);
+		UpdateStatPercent (statName, statPercent);
 	});
 
 	AddChildren (statRow, [ statNameLabelCol, statCalculationCol, statBlocksCol, statPercentCol, statTNs ]);
 
-	UpdateStatNumberVisualization (statName_l, statBlocks);
-	UpdateStatPercent (statName_l, statPercent);
+	UpdateStatNumberVisualization (statName, statBlocks);
+	UpdateStatPercent (statName, statPercent);
 
 	return statRow;
+}
+
+function a_BuildEndorsement (factionName, factionPoints)
+{
+	let endorsementCol = DivCol (1);
+
+	let endorsementName = CE ("span");
+	endorsementName.id = "player_endorsement_" + factionName;
+	endorsementName.classList.add ("w8");
+	endorsementName.innerHTML = factionName;
+	AddClassesMult ( [ endorsementName ], [ "w8" ]);
+
+	let endorsementValue = CE ("span");
+	endorsementValue.id = "player_endorsement_" + factionName + "_value";
+	endorsementValue.innerHTML = factionPoints;
+	AddClassesMult ( [ endorsementValue ], [ "w2" ]);
+
+	AddChildren (endorsementCol, [ endorsementName, endorsementValue ]);
+
+	return endorsementCol;
 }
 
 function CalculateEquipmentBonus (statName)
@@ -251,11 +284,11 @@ function CalculateEquipmentBonus (statName)
 	// Obviously, replace this with something that looks at the player's equipment array and figure out the stat bonus.
 	switch (statName)
 	{
-		case "strength": return 1;
-		case "magic": return 3;
-		case "vitality": return 5;
-		case "agility": return 7;
-		case "luck": return 10;
+		case "Strength": return 1;
+		case "Magic": return 3;
+		case "Vitality": return 5;
+		case "Agility": return 7;
+		case "Luck": return 10;
 		default: return 4;
 	}
 }
@@ -265,7 +298,7 @@ function UpdateStatNumberVisualization (statName, statBlock)
 	DeleteAllChildren (statBlock);
 	let remaining = 40;
 
-	let baseStat = GetValue (statName, JsonData["stats_character"]);;
+	let baseStat = GetValue (statName, JsonData["Stats"], "Name", "Value");
 	let bonusStat = CalculateEquipmentBonus (statName);
 
 	let blocks = BuildStatBlocks (baseStat, bonusStat);
@@ -313,10 +346,8 @@ function BuildStatBlocks (baseStat, bonusStat)
 
 function UpdateStatPercent (statName, field)
 {
-	let baseStat = 0;
+	let baseStat = parseInt(GetValue (statName, JsonData["Stats"], "Name", "Value"));
 	let bonusStat = CalculateEquipmentBonus (statName);
-
-	JsonData["stats_character"].forEach ((stat) => { if (stat.name == statName) { baseStat = parseInt (stat.value); } });
 
 	field.value = Math.min (baseStat + bonusStat, 40) * 5;
 }

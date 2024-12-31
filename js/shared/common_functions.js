@@ -1,13 +1,18 @@
-
-
-function AddClasses (domObject, classList)
+function AddClasses (domObject, className)
 {
-	classList.forEach ((className) => { domObject.classList.add (className); });
+	domObject.classList.add (className);
 }
 
 function AddClassesMult (domObjects, classList)
 {
-	domObjects.forEach ((domObject) => { AddClasses (domObject, classList) });
+	if (Array.isArray (classList))
+	{
+		classList.forEach ((classes) => { AddClassesMult (domObjects, classes )} );
+	}
+	else
+	{
+		domObjects.forEach ((domObject) => { AddClasses (domObject, classList); });
+	}
 }
 
 function AddChildren (container, elements)
@@ -30,23 +35,60 @@ function DeleteAllChildren (container)
 	}
 }
 
-function GetValue (key, array)
+function GetValue (key, array, inputField, outputField)
 {
 	let result = "";
 
 	array.forEach ((val) =>
 	{
-		if (val.Name === key)
+		if (val[inputField] === key)
 		{
-			result = val.Value;
-		}
-		else if (val.name === key)
-		{
-			result = val.value;
+			result = val[outputField];
 		}
 	});
 
 	return result;
+}
+
+function GetValues (key, array, inputField, outputField)
+{
+	let results = [ ];
+
+	array.forEach ((val) => 
+	{
+		if (val[inputField] === key)
+		{
+			results.push (val[outputField]);
+		}
+	});
+
+	return results;
+}
+
+function GetElements (key, array, inputField)
+{
+	let results = [ ];
+
+	array.forEach ((val) => 
+	{
+		if (val[inputField] === key)
+		{
+			results.push (val);
+		}
+	});
+
+	return results;
+}
+
+function UpdateValue (key, array, matchField, outputField, newValue)
+{
+	array.forEach ((val) =>
+	{
+		if (val[matchField] === key)
+		{
+			val[outputField] = isNaN (newValue) ? newValue : parseInt (newValue);
+		}
+	})
 }
 
 function Redraw (container, list)
@@ -55,7 +97,10 @@ function Redraw (container, list)
 	list.forEach (item => container.appendChild (item));
 }
 
-
+function AddEventListeners (elements, listenerName, listenerFunc)
+{
+	elements.forEach ((element) => { element.addEventListener (listenerName, listenerFunc) });
+}
 
 
 function CE (elementName, elementId)
@@ -76,9 +121,8 @@ function Text (words)
 
 function Container (divId)
 {
-	let container = CE ("div");
-	container.id = divId;
-	container.className = "container";
+	let container = CE ("div", divId);
+	container.classList.add ("container");
 
 	return container;
 }
@@ -86,7 +130,7 @@ function Container (divId)
 function DivRow ()
 {
 	let row = CE ("div");
-	row.className = "row";
+	row.classList.add ("row");
 
 	return row;
 }
@@ -94,7 +138,7 @@ function DivRow ()
 function DivCol (cols)
 {
 	let col = CE ("div");
-	col.className = "col-" + cols;
+	col.classList.add ("col-" + cols);
 
 	return col;
 }
@@ -137,6 +181,29 @@ function BuildLabelAndField (labelWidth, valueWidth, fieldId, content, type)
 	return [ labelDiv, valueDiv ];
 }
 
+function BuildLabelAndValue (labelWidth, valueWidth, valueId, labelText, valueElement, valueType)
+{
+	let labelDiv = DivCol (labelWidth);
+	let valueDiv = DivCol (valueWidth);
+
+	let label = CE ("label");
+	label.for = valueId;
+	AddChildren (label, [ Text (labelText) ]);
+
+	let value = CE (valueElement);
+	value.id = valueId;
+
+	if (valueType !== undefined && valueType !== null)
+	{
+		value.type = valueType;
+	}
+
+	AddChildren (labelDiv, [ label ]);
+	AddChildren (valueDiv, [ value ]);
+
+	return [ labelDiv, valueDiv ];
+}
+
 function Number (id, min, max, value)
 {
 	let number = CE ("input");
@@ -170,6 +237,173 @@ function Option (DOMselect, optionValue)
 	DOMselect.appendChild (option);
 }
 
+// statName: name of the stat
+// prefix: ID prefix (search_demon_ for search_demon_strength, search_demon_magic, ...)
+// includeBonus: true/false for including a space for the stat bonus.
+function StatRow (statName, prefix, includeBonus)
+{
+	let row = DivRow ();
+	let labelCol = DivCol (1);
+	let statNumberCol = DivCol (1);
+	let statBlocksCol = DivCol (3);
+
+	let fieldName = prefix + statName.toLowerCase();
+	statBlocksCol.id = fieldName + "_blocks";
+
+	let label = Label (fieldName, statName);
+	let baseStatSpan = CE ("span", fieldName + "_base");
+	let additionalStatSpans = [ ];
+
+	if (includeBonus)
+	{
+		let plus = Text (" + ");
+		let bonusStatSpan = CE ("span", fieldName + "_bonus");
+		let equals = Text (" = ");
+		let totalStatSpan = CE ("span", fieldName + "_total");
+
+		additionalStatSpans.push (plus);
+		additionalStatSpans.push (bonusStatSpan);
+		additionalStatSpans.push (equals);
+		additionalStatSpans.push (totalStatSpan);
+	}
+
+	AddClassesMult ([ labelCol ], label_styles);
+	AddChildren (labelCol, label);
+
+	AddChildren (statNumberCol, [ baseStatSpan, additionalStatSpans ]);
+
+	AddChildren (row, [ labelCol, statNumberCol, statBlocksCol ]);
+	return row;
+}
+
+
+function ShowSkillInformation (skillField)
+{
+	if (skillField.skillName == "" || skillField.skillName == "??")
+	{
+		return;
+	}
+
+	var evt = window.event;
+
+	var posX = evt.clientX;
+	var posY = evt.clientY;
+
+	let container = Container ("skill_popup");
+	container.classList.add ("skill_popup_floating");
+	container.style.position = "absolute";
+	container.style.width = "300px";
+	container.style.left = (posX - 350) + "px";
+	container.style.top = posY + "px";
+
+	let headerRow = DivRow ();
+	let headerCol = DivCol (12);
+	let headerSpan = CE ("span");
+	headerSpan.appendChild (Text (skillField.skillName));
+
+	AddClassesMult ([ container ], [ "groupBorder" ]);
+	AddClassesMult ([ headerCol ], [ "sectionHeader" ]);
+
+	AddChildren (headerCol, [ headerSpan ]);
+	AddChildren (headerRow, [ headerCol ]);
+	AddChildren (container, [ headerRow ]);
+
+	let skill = GetElements (skillField.skillName, skills, "Name")[0];
+	if (skill === undefined)
+	{
+		skill = GetElements (skillField.skillName, talkSkills, "Name")[0];
+	}
+
+	if (skillField.demonName == "Surt" && skillField.skillName == "Basic Strike")
+	{
+		skill["Element"] = "Fire";
+	}
+
+	if (skill["Element"] !== null && skill["Element"] !== undefined && skill["Element"] !== "")
+	{
+		let elementSpan = CE ("span");
+		elementSpan.style.float = "right";
+		elementSpan.style.textAlign = "right";
+		elementSpan.appendChild (Text ("[" + skill["Element"] + "]"));
+		headerSpan.appendChild (elementSpan);
+	}
+
+	if (skill.HP !== undefined || skill.MP !== undefined)
+	{
+		let statusRow = DivRow ();
+		let costCol = DivCol (4);
+		let costNumberCol = DivCol (6);
+		let costLabel = Label (null, (skill.HP !== undefined ? "HP Cost" : "MP Cost"));
+		let costNumber = CE ("span");
+		costNumber.appendChild (Text (skill.HP !== undefined ? skill.HP : skill.MP));
+
+		AddChildren (costCol, [ costLabel ]);
+		AddChildren (costNumberCol, [ costNumber ]);
+
+		AddClassesMult ([ costCol ], label_styles);
+
+		AddChildren (statusRow, [ costCol, costNumberCol ]);
+		AddChildren (container, [ statusRow ]);
+	}
+
+	let descriptionRow = DivRow ();
+	let descriptionCol = DivCol (12);
+	descriptionCol.appendChild (Text (skill ["Effect"]));
+
+	AddChildren (descriptionRow, [ descriptionCol ]);
+	AddChildren (container, [ descriptionRow ]);
+
+	AddChildren (document.body, container);
+
+	skillPopup = container;
+}
+
+function DestroySkillPopup ()
+{
+	if (skillPopup === null || skillPopup === undefined)
+	{
+		skillPopup = document.getElementById ("skill_popup");
+	}
+
+	if (skillPopup !== null && skillPopup !== undefined)
+	{
+		skillPopup.style.display = "none";
+		DeleteAllChildren (skillPopup);
+		skillPopup = null;
+	}
+}
+
+function GetBestResistance (resistances, resistanceName)
+{
+	if (resistances.indexOf ("Repel") > -1 || resistances.indexOf (resistanceName + " Repel") > -1)
+	{
+		return "Repel"
+	}
+
+	if (resistances.indexOf ("Drain") > -1 || resistances.indexOf (resistanceName + " Drain") > -1)
+	{
+		return "Drain";
+	}
+
+	if (resistances.indexOf ("Null") > -1 || resistances.indexOf ("Null " + resistanceName) > -1)
+	{
+		return "Null";
+	}
+
+	if (resistances.indexOf ("Strong") > -1 || resistances.indexOf ("Anti-" + resistanceName) > -1)
+	{
+		return "Strong";
+	}
+
+	if (resistances.indexOf ("Neutral") > -1)
+	{
+		return "Neutral";
+	}
+
+	return "Weak";
+}
+
+
 
 // May need to revise this with a way to figure out which list "element" is in.
 function MoveUp (list, element)
@@ -186,6 +420,82 @@ function MoveUp (list, element)
 
 
 
+function ResizeAlignments ()
+{
+	let playerAlignments = JsonData["Alignments"];
+
+	// Sort in descending order.
+	playerAlignments.sort ((a, b) => { return parseInt(b.Value) - parseInt(a.Value); });
+
+	let max = playerAlignments[0].Value;
+	let min = playerAlignments[playerAlignments.length - 1].Value;
+
+	if (min == max)
+	{
+		for (let index = 0; index < playerAlignments.length; ++ index)
+		{
+			var label = document.getElementById ("player_alignment_" + playerAlignments[index].Name + "_label");
+			label.style.fontSize = "16px";
+			label.style.textDecoration = "none";
+		}
+	}
+	else
+	{
+		for (let index = 0; index < playerAlignments.length; ++ index)
+		{
+			var label = document.getElementById ("player_alignment_" + playerAlignments[index].Name + "_label");
+			let value = playerAlignments[index].Value;
+			let px = (value / max) * 16 + 4;
+
+			label.style.fontSize = px + "px";
+			label.style.textDecoration = value == max ? "underline" : "none";
+
+			label.style.verticalAlign = "middle";
+		}
+	}
+}
+
+function DrawMaxHp ()
+{
+	let maxHp = a_CalculateMaxHp();
+	let span = document.getElementById ("player_MaxHP");
+	span.innerHTML = "/ " + maxHp;
+}
+
+function DrawMaxMp ()
+{
+	let maxMp = a_CalculateMaxMp();
+	let span = document.getElementById ("player_MaxMP");
+	span.innerHTML = "/ " + maxMp;
+}
+
+function ColorSpan (span, val, maxVal)
+{
+	let pct = val / maxVal;
+
+	span.classList.remove ("color_red");
+	span.classList.remove ("color_white");
+	span.classList.remove ("color_yellow");
+
+	if (pct <= c_pctRed)
+	{
+		span.classList.add ("color_red");
+	}
+	else if (pct <= c_pctYellow)
+	{
+		span.classList.add ("color_yellow");
+	}
+	else
+	{
+		span.classList.add ("color_black");
+	}
+}
+
+
+
+
+
+// For writing messages to clients.
 function WriteStatus (message, color)
 {
 	let messageWindow = document.getElementById ("MessageWindow");

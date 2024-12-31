@@ -1,4 +1,4 @@
-const demonskills = [
+const demonSkills = [
 	{ "Demon": "Vishnu", "Skill Name": "Basic Strike", "Element": "Physical" },
 	{ "Demon": "Vishnu", "Skill Name": "Prayer", "Element": "Healing" },
 	{ "Demon": "Vishnu", "Skill Name": "Holy Wrath", "Element": "Light" },

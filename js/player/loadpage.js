@@ -3,52 +3,48 @@
 let JsonData = { };
 let Notes = "";
 
-
-function SetField (fieldName, defaultValue)
-{
-	let value = JsonData [fieldName];
-	if (value === undefined || value === null)
-	{
-		value = defaultValue;
-	}
-
-	let element = document.getElementById (fieldName);
-
-	if (element !== null && element !== undefined)
-	{
-		element.value = value;
-	}
-}
-
 function FillCharacterSheet ()
 {
-	SetField ("race_character", "Human");
-
-	switch (JsonData["race_character"])
-	{
-		case "Demon":
-			break;
-		case "Fiend":
-			break;
-		case "Human":
-		default:
-			FillHumanFields ();
-	}
+	FillStandardFields ();
+	FillArrays ();
 }
 
-function FillHumanFields ()
+function FillStandardFields ()
 {
-	SetField ("name_character", "");
-	SetField ("gender_character", "");
-	SetField ("age_character", 20);
-	SetField ("subclass_character", "");
-	SetField ("background1_character", "");
-	SetField ("background2_character", "");
-	SetField ("contact_character", "");
-	SetField ("level_character", 5);
-	SetField ("exp_character", 125);
-	SetField ("exp_tnl", Math.floor (6*6*6*0.8));
+	let keys = Object.keys (JsonData);
+
+	keys.forEach ((key) =>
+	{
+		var element = document.getElementById ("player_" + key);
+
+		if (element !== null && element !== undefined)
+		{
+			element.value = JsonData[key];
+		}
+	});
+}
+
+function FillArrays ()
+{
+	// Alignments.
+	c_alignments.forEach ((alignment) => {
+		var element = document.getElementById ("player_alignment_" + alignment);
+		element.value = parseInt (GetValue (alignment, JsonData["Alignments"], "Name", "Value"));
+	});
 
 	// Endorsements is an array.
-	// Alignments is an array.
+	JsonData["Endorsements"].forEach ((endorsement) => {
+		a_BuildEndorsement (endorsement.Name, endorsement.Value);
+	});
+
+	// Stats.
+	c_stats.forEach ((stat) => {
+		var element = document.getElementById ("player_" + stat);
+		element.value = parseInt (GetValue (stat, JsonData["Stats"], "Name", "Value"));
+	});
+
+	// Weapons/gear is an array.
+	// Skills is an array.
+	// Unequipped skills is any skill after the 8th skill.
+
 }

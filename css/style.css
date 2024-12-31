@@ -23,12 +23,11 @@ input
 	padding: 0;
 }
 
-input[type="text"]
-	:disabled
+span.border
 {
-	background-color: ghostwhite;
-	color: black;
-	opacity: 1;
+	border: 1px solid black;
+	display: block;
+	width: 100%;
 }
 
 span.stat
@@ -68,6 +67,12 @@ table
 
 
 /* Style styles. */
+.alignment
+{
+	display: inline-flex;
+	align-items: center;
+}
+
 .b_w
 {
 	color: white;
@@ -79,9 +84,39 @@ table
 	margin: auto;
 }
 
+.color_white
+{
+	background-color: white;
+}
+
+.color_red
+{
+	background-color: red;
+}
+
+.color_yellow
+{
+	background-color: yellow;
+}
+
 .groupBorder
 {
 	border: 5px double black;
+}
+
+.inline
+{
+	display: inline-block;
+}
+
+.inline-table
+{
+	display: inline-table;
+}
+
+.left_padding
+{
+	padding-left: 0.5em;
 }
 
 .resistanceImage
@@ -123,6 +158,18 @@ table
 	box-shadow: 6px -4px darkslategrey;
 }
 
+.skillBorder
+{
+	border: 2px solid black;
+}
+
+.skill_popup_floating
+{
+	border: 3px double black;
+	background-color: #E8E8E8;
+	z-index: 1000;
+}
+
 .tab
 {
 	font-size: 80%;
@@ -148,6 +195,17 @@ table
 	text-orientation: mixed;
 	writing-mode: sideways-rl;
 }
+
+.w1 { width: 10%; }
+.w2 { width: 20%; }
+.w3 { width: 30%; }
+.w4 { width: 40%; }
+.w5 { width: 50%; }
+.w6 { width: 60%; }
+.w7 { width: 70%; }
+.w8 { width: 80%; }
+.w9 { width: 90%; }
+.w10 { width: 100%; }
 
 .width100
 {
