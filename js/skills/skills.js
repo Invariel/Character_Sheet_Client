@@ -104,6 +104,8 @@ const skills = [
 	{ "Group": "Dark", "Name": "Evil Gaze", "MP": 8, "Potency": "-", "Element": "Dark", "Effect": "Attack 1 target with Dark; if hit, the target is reduced to 1 HP.  Fate points cannot reduce this amount.", "Note": "" },
 	{ "Group": "Dark", "Name": "Stone Gaze", "MP": 6, "Potency": "-", "Element": "Dark", "Effect": "Attack 1 target with Dark; 50% chance to inflict Stone.", "Note": "" },
 	{ "Group": "Dark", "Name": "Mute Gaze", "MP": 5, "Potency": "-", "Element": "Dark", "Effect": "Attack 1 target with Dark; 40% chance to inflict Mute.", "Note": "" },
+	{ "Group": "Ruin", "Name": "Makajam", "MP": 4, "Potency": "-", "Element": "Ruin", "Effect": "Attack 1 target with Ruin; 40% chance to inflict Mute.", "Note": "" },
+	{ "Group": "Ruin", "Name": "Makajamaon", "MP": 11, "Potency": "-", "Element": "Ruin", "Effect": "Attack all targets with Ruin; 20% chance to inflict Mute.", "Note": "" },
 	{ "Group": "Ruin", "Name": "Dismal Tune", "MP": 30, "Potency": 50, "Element": "Ruin", "Effect": "Deal Ruin damage to all targets; 10% chance to inflict Mute.", "Note": "" },
 	{ "Group": "Ruin", "Name": "Domination", "MP": 0, "Potency": 0, "Element": "Ruin", "Effect": "Attack 1 target with Ruin; drains HP & MP equal to total Power, and Noah recovers the same amount of HP & MP.", "Note": "Noah only." },
 	{ "Group": "Ruin", "Name": "Bael's Curse", "MP": 0, "Potency": "-", "Element": "Ruin", "Effect": "Attack 1 target with Ruin; 60% chance to inflict Fly; target becomes weak to Phys.", "Note": "Bael only." },
@@ -284,3 +286,446 @@ const talkSkills = [
 	{ "Name": "Nag", "Group": "Support", "Mod": "20%", "Use": "Support", "Impress": [ { "Speaker": "Female + Youth / Adult", "Subject": "Male" }, { "Speaker": "Child", "Subject": "Youth / Adult" } ],"Offend": [ { "Speaker": "", "Subject": "" } ],"Effect": "May be used supportively when a speaker fails a Negotiation check." },
 	{ "Name": "Wine Party", "Group": "Support", "Mod": "20%", "Use": "Support", "Impress": [ { "Speaker": "Dionysus", "Subject": "Kishin / Brute" } ],"Offend": [ { "Speaker": "", "Subject": "" } ],"Effect": "May be used supportively when a speaker fails a Negotiation check.  All following Negotiation checks gain +20% TN." }
 ];
+
+const gearSkills = [];
+
+let lastSkillSortType = "";
+let skillSortDirection = 1;
+
+// Build a tabbed panel so that the player can swap between Skills / Talk Skills.
+function DrawSkillsPane ()
+{
+	let skillPaneContainer = SkillsView ();
+	let skillDataRow = DivRow ();
+	let skillSelectionRow = DivRow();
+
+	// Then build a box for Combat and a box for Talk (then later a box for Gear)
+	let tabs = [ "Combat", "Talk", "Gear" ];
+
+	let tabContainer = Container("SkillsTabContainer");
+	let tabRow = DivRow();
+	let contentRow = DivRow();
+
+	AddChildren(tabContainer, [ tabRow, BuildSpacerRow(), contentRow ]);
+	AddChildren(skillPaneContainer, tabContainer);
+
+	tabs.forEach((tabName) => {
+		let tab = Container("Skills" + tabName + "View");
+
+		let tabCol = DivCol(1);
+		tabCol.id = "skills_tab_" + tabName;
+		tabCol.tabName = tabName;
+		tabCol.tab = tab;
+		tabCol.className += " unselectedTab";
+		tabCol.addEventListener("click", () => { HighlightTab(tabCol, tabRow); });
+		tabCol.appendChild (Text (tabName));
+		tabCol.classList.add ("tab");
+
+		tabRow.appendChild (tabCol);
+		contentRow.appendChild (tab);
+	});
+
+	AssignRowsToCombatSkills();
+	AssignRowsToGearSkills();
+
+	AddChildren(document.getElementById("SkillsCombatView"), BuildCombatSkillTable ());
+	AddChildren(document.getElementById("SkillsTalkView"), BuildTalkSkillTable ());
+	AddChildren(document.getElementById("SkillsGearView"), BuildGearSkillTable ());
+
+	AddChildren(skillPaneContainer, tabContainer);
+
+	FillCombatSkillTable();
+
+	HighlightTab(tabRow.firstChild, tabRow);
+}
+
+function AssignRowsToCombatSkills() {
+	skills.forEach((skill) => {
+		let tr = CE("tr");
+
+		["Name", "Group", "Element", "Potency", "HP", "Effect", "Note"].forEach((column) => {
+			let td = CE("td");
+
+			if (column == "HP")
+			{
+				if (skill.HP !== undefined) {
+					AddChildren(td, Text(skill.HP + " HP"));
+				}
+				else if (skill.MP !== undefined) {
+					AddChildren(td, Text(skill.MP + " MP"));
+				}
+				else if (skill.HP === undefined && skill.MP === undefined) {
+					AddChildren(td, Text("-"));
+				}
+			}
+			else if (column != "Notes" && skill[column] === undefined) {
+				AddChildren(td, Text("-"));
+			}
+			else if (column != "Notes") {
+				AddChildren(td, Text(skill[column]));
+			}
+
+			if (td.hasChildNodes) {
+				AddChildren(tr, td);
+			}
+		});
+
+		skill.row = tr;
+	});
+}
+
+// I only really need this if there are too many gear skills to just sort.  It can be ignored for now.
+function AssignRowsToGearSkills() { }
+
+
+function BuildCombatSkillTable() {
+	let searchRow = BuildSkillSearch();
+
+	let skillTableRow = DivRow();
+	let skillTableCol = DivCol(12);
+	skillTableCol.style.display = "inline-block";
+	skillTableCol.style.height = "1000px";
+	skillTableCol.style.overflowY = "auto";
+
+	let skillTable = CE("table");
+	skillTable.id = "SkillsCombatTable";
+	skillTableCol.appendChild(skillTable);
+
+	let header = CE("thead");
+	let headerRow = CE("tr");
+	["Name", "Group", "Element", "Potency", "Cost", "Effect", "Notes"].forEach((column) => {
+		let th = CE("th");
+
+		switch (column) {
+			case "Name":
+			case "Group":
+			case "Element":
+				th.style.width = "8%";
+				break;
+			case "Potency":
+			case "Cost":
+				th.style.width = "6%";
+				break;
+			case "Effect":
+				th.style.width = "15%";
+				th.style.wrap = "wrap";
+				break;
+			case "Notes":
+				th.style.width = "10%";
+				th.style.wrap = "wrap";
+				break;
+		}
+
+		th.addEventListener("click", () => { SortSkillTables (column); });
+
+		AddChildren(th, Text(column));
+		AddChildren(headerRow, th);
+	});
+
+	let tbody = CE("tbody");
+
+	AddChildren(header, headerRow);
+	AddChildren(skillTable, [ header, tbody ]);
+	AddChildren(skillTableRow, skillTableCol);
+	return [ searchRow, skillTableRow ];
+}
+
+function BuildTalkSkillTable()
+{
+	let skillTableRow = DivRow();
+	let skillTableCol = DivCol(12);
+	skillTableCol.style.display = "inline-block";
+	skillTableCol.style.height = "1000px";
+	skillTableCol.style.overflowY = "auto";
+
+	let skillTable = CE("table");
+	skillTable.id = "SkillsTalkTable";
+	skillTableCol.appendChild(skillTable);
+
+	let header = CE("thead");
+	let headerRow = CE("tr");
+
+	/*
+	{
+		"Name": "Kidnap",
+		"Group": "Approach",
+		"Mod": "20%",
+		"Use": "Approach",
+		"Impress": [ { "Speaker": "Youth / Adult", "Subject": "Child" } ],
+		"Offend": [ { "Speaker": "Child", "Subject": "Youth, Adult" } ],
+		"Effect": "Begin negotiation with 1 enemy demon.  When used to gather info, gains 1 demon's info."
+	},
+	*/
+
+	["Name", "Group", "Mod", "Use", "Impress Speaker", "Impress Subject", "Offend Speaker", "Offend Subject", "Effect"].forEach((column) => {
+		let th = CE("th");
+
+		switch (column) {
+			case "Name":
+			case "Group":
+			case "Mod":
+				th.style.width = "8%";
+				break;
+			case "Use":
+			case "Impress Speaker":
+			case "Impress Subject":
+			case "Offend Speaker":
+			case "Offend Subject":
+				th.style.width = "6%";
+				break;
+			case "Effect":
+				th.style.width = "15%";
+				th.style.wrap = "wrap";
+				break;
+		}
+
+		th.addEventListener("click", () => { SortTalkSkillTable(column); });
+
+		AddChildren(th, Text(column));
+		AddChildren(headerRow, th);
+	});
+
+	let tbody = CE("tbody");
+
+	AddChildren(header, headerRow);
+	AddChildren(skillTable, [header, tbody]);
+	AddChildren(skillTableRow, skillTableCol);
+	return skillTableRow;
+}
+
+function BuildGearSkillTable()
+{
+	return DivRow();
+}
+
+function FillTable (table, rowsArray, showCriteria, sortCriteria)
+{
+	// table is a DOM object.
+	// rowsArray is an array with a 'row' property per element.
+	// showCriteria is an array of functions.
+	// sortCriteria is also an array of functions.
+
+	DeleteAllChildren (table);
+
+	let showRows = [ ];
+	rowsArray.forEach ((row) => { showRows.push (row); });
+
+	showCriteria.forEach ((func) =>
+	{
+		let testRows = [ ];
+
+		showRows.forEach ((row) =>
+		{
+			if (func (row) !== null)
+			{
+				testRows.push (row);
+			}
+		});
+
+		showRows = testRows;
+	});
+
+	if (sortCriteria.length > 0)
+	{
+		sortCriteria.forEach ((sortFunc) => showRows.sort (sortFunc));
+	}
+
+	showRows.forEach((row) => { AddChildren (table, row.row); });
+}
+
+function FillCombatSkillTable()
+{
+	let table = document.getElementById("SkillsCombatTable");
+	let tbody = table.getElementsByTagName("tbody")[0];
+
+	FillTable (
+		tbody,
+		skills,
+		[
+			(row) => {
+				let contains = document.getElementById ("skill_search_Name").value.toLowerCase() ?? "";
+				return contains == "" || row.Name.toLowerCase().indexOf(contains.toLowerCase()) > -1 ? row : null;
+			},
+			(row) => {
+				let element = document.getElementById ("skill_search_Element").value;
+				return element == "" || row.Element == element ? row : null;
+			},
+			(row) => {
+				let costOperand = document.getElementById ("skill_search_Comparison").value;
+				let costValue = document.getElementById ("skill_search_Cost").value;
+				let costType = document.getElementById ("skill_search_HpMp").value;
+
+				if (costType == "" || costValue == "")
+				{
+					return row;
+				}
+				else if (costType == "MP" && row.MP === undefined)
+				{
+					return null;
+				}
+				else if (costType == "HP" && row.HP === undefined && row.Name != "Basic Strike")
+				{
+					return null;
+				}
+
+				let cost = row.HP ?? row.MP;
+
+				switch (costOperand)
+				{
+					case "≥":
+						return cost >= costValue ? row : null;
+					case ">":
+						return cost > costValue ? row : null;
+					case "=":
+						return cost == costValue ? row : null;
+					case "<":
+						return cost < costValue ? row : null;
+					case "≤":
+						return cost <= costValue ? row : null;
+					case "":
+						return row;
+				}
+			},
+			(row) => {
+				let potency = document.getElementById ("skill_search_Potency").value;
+				return potency == "" || row.Potency >= potency ? row : null;
+			},
+			(row) => {
+				let effect = document.getElementById ("skill_search_Effect").value;
+				return effect == "" || row.Effect.toLowerCase().indexOf (effect.toLowerCase()) > -1 ? row : null;
+			}
+		],
+		[
+			(rowA, rowB) =>
+			{
+				switch (lastSkillSortType)
+				{
+					case "Name":
+					case "Group":
+					case "Element":
+					case "Potency":
+					case "Cost":
+					case "Effect":
+				}
+			}
+		]
+	);
+}
+
+function FillTalkSkillTable ()
+{
+	let table = document.getElementById("SkillsTalkTable");
+
+	talkSkills.Sort((a, b) => { return a.Name < b.Name; });
+
+	talkSkills.forEach((skill) => {
+		let tr = CE("tr");
+
+		// { "Name": "Kidnap", "Group": "Approach", "Mod": "20%", "Use": "Approach", "Impress": [ { "Speaker": "Youth / Adult", "Subject": "Child" } ],"Offend": [ { "Speaker": "Child", "Subject": "Youth, Adult" } ],"Effect": "Begin negotiation with 1 enemy demon.  When used to gather info, gains 1 demon's info." },
+		[ ]
+
+
+
+		AddChildren(table, tr);
+	});
+}
+
+function FillGearSkillTable()
+{
+	let table = document.getElementById("SkillsGearTable");
+}
+
+
+// Need to build separate skill filters for combat, talk (maybe), and gear (likely not)
+function BuildSkillSearch ()
+{
+	// Name | Group | Element | HP/MP Cost | Potency | Effect
+	let searchRow = DivRow ();
+
+	let nameCols = BuildLabelAndValue (1, 1, "skill_search_Name", "Name", "input", "text");
+	
+	let elementCols = BuildLabelAndValue (1, 1, "skill_search_Element", "Element", "select");
+	c_elements.forEach((element) => {
+		if (element !== "Speech") {
+			let option = CE("option");
+			option.name = element;
+			option.text = element;
+			option.value = element;
+
+			AddChildren(elementCols[1].firstChild, option);
+		}
+	});
+
+	let noneOption = CE("option");
+	noneOption.name = "";
+	noneOption.text = "";
+	noneOption.value = "";
+	elementCols[1].firstChild.insertBefore(noneOption, elementCols[1].firstChild.firstChild);
+
+	elementCols[1].firstChild.selected = elementCols[1].firstChild.firstChild;
+
+	let costCols = BuildLabelAndValue (1, 1, "skill_search_Cost", "Cost", "input", "number");
+	let hpMpSelect = CE ("select", "skill_search_HpMp");
+
+	let hpOption = CE ("option");
+	hpOption.text = "HP";
+	hpOption.value = "HP";
+	let mpOption = CE ("option");
+	mpOption.text = "MP";
+	mpOption.value = "MP";
+
+	AddChildren (hpMpSelect, [ hpOption, mpOption ]);
+
+	AddChildren (costCols[1], hpMpSelect);
+
+	let costSelect = CE ("select", "skill_search_Comparison");
+	[ "", "≥", ">", "=", "<", "≤" ].forEach ((operator) => {
+		let option = CE ("option");
+		option.name = operator;
+		option.text = operator;
+		option.value = operator;
+
+		AddChildren (costSelect, option);
+	});
+
+	costCols[1].insertBefore (costSelect, costCols[1].firstChild);
+
+	let potencyCols = BuildLabelAndValue (1, 1, "skill_search_Potency", "Potency", "input", "number");
+	let effectCols = BuildLabelAndValue (1, 1, "skill_search_Effect", "Effect", "input", "text");
+
+	Array.from(costCols[1].children).forEach ((elem) => {elem.style.width = "33%";});
+
+	AddClassesMult([nameCols[0], elementCols[0], costCols[0], potencyCols[0], effectCols[0] ], label_styles);
+
+	AddClassesMult([elementCols[1]], input_styles);
+	AddClassesMult([elementCols[1].firstChild], "w10");
+
+	AddChildren (searchRow, [ nameCols, elementCols, costCols, potencyCols, effectCols ]);
+
+	AffectAnotherElement (nameCols[1].firstChild, null, () => { SortSkillTables ("Name"); });
+	AffectAnotherElement (elementCols[1].firstChild, null, () => { SortSkillTables ("Element"); });
+
+	costCols[1].childNodes.forEach ((child) => { AffectAnotherElement (child, null, () => { SortSkillTables ("Cost"); }); });
+
+	AffectAnotherElement (potencyCols[1].firstChild, null, () => { SortSkillTables ("Potency"); });
+	AffectAnotherElement (effectCols[1].firstChild, null, () => { SortSkillTables ("Effect"); });
+
+	elementCols[1].firstChild.selectedIndex = 0;
+
+	return searchRow;
+}
+
+function SortSkillTables (sortType)
+{
+	if (sortType != lastSkillSortType)
+	{
+		lastSkillSortType = sortType;
+		skillSortDirection = 1;
+	}
+	else
+	{
+		skillSortDirection *= -1;
+	}
+
+	FillCombatSkillTable ();
+}

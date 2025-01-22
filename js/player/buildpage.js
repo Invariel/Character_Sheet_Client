@@ -4,8 +4,8 @@
 function ClearLoginScreen ()
 {
 	var loginContainer = document.getElementById ("LoginContainer");
-	document.body.removeChild (loginContainer);
 	DeleteAllChildren (loginContainer);
+	document.body.removeChild (loginContainer);
 }
 
 function ClearErrorMessages ()
@@ -24,24 +24,23 @@ function BuildLoginPage ()
 	pageContainer.appendChild (messageWindow);
 
 
-	let spacers = [ ];
 	// Spacer rows so that the username and password aren't at the very top of the screen.
 	for (let i = 0; i < 8; ++ i)
 	{
-		spacers.push (BuildSpacerRow ());
+		AddChildren (loginContainer, BuildSpacerRow ());
 	}
 
-	AddChildren (loginContainer, spacers);
 
 	// Create the username field.
 	let usernameRow = DivRow ();
-	let username = BuildLabelAndField (1, 1, "username", "Username", "text");
+	let username = BuildLabelAndValue (1, 1, "username", "Username", "input", "text");
+	username[1].firstChild.autocomplete = "on";
 
 	let passwordRow = DivRow ();
-	let password = BuildLabelAndField (1, 1, "password", "Password", "text");
+	let password = BuildLabelAndValue (1, 1, "password", "Password", "input", "text");
 
-	AddClassesMult ([ username [0], password [0] ], label_styles); //[ "mx-auto", "my-auto", "text-end" ]);
-	AddClassesMult ([ username [1], password [1] ], input_styles); //[ "mx-auto", "my-auto", "float-start" ]);
+	AddClassesMult ([ username [0], password [0] ], label_styles);
+	AddClassesMult ([ username [1], password [1] ], input_styles);
 
 	AddChildren (usernameRow, [ DivCol (5), username ]);
 	AddChildren (passwordRow, [ DivCol (5), password ]);
@@ -64,13 +63,10 @@ function BuildLoginPage ()
 	loginButton.appendChild (Text ("Log In"));
 
 	buttonCol2.appendChild (loginButton);
-	buttonRow.appendChild (buttonCol1);
-	buttonRow.appendChild (buttonCol2);
-	buttonRow.appendChild (buttonCol3);
-	loginContainer.appendChild (buttonRow);
 
-	document.body.appendChild (loginContainer);
-	document.body.appendChild (pageContainer);
+	AddChildren (buttonRow, [ buttonCol1, buttonCol2, buttonCol3 ]);
+	AddChildren (loginContainer, buttonRow);
+	AddChildren (document.body, [ loginContainer, pageContainer ]);
 
 	username[1].firstChild.focus();
 }

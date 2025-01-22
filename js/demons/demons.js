@@ -4,12 +4,12 @@ let analyzeList = [
 
 let allAnalyzed = true;
 
-let lastSortType = "";
-let sortDirection = 1;
+let lastDemonSortType = "";
+let demonSortDirection = 1;
 
 function DrawDemonsPane ()
 {
-	let demonPaneContainer = document.getElementById ("DemonsView");
+	let demonPaneContainer = DemonsView ();
 	let searchRow = DivRow ();
 
 	let demonSearchCol = BuildDemonSearch ();
@@ -111,7 +111,6 @@ function BuildDemonSearch ()
 	let onlyAnalyzedLabel = Label ("search_onlyAnalyzed", "Only Analyzed");
 
 	AddChildren (onlyAnalyzedCol, [ onlyAnalyzedLabel, onlyAnalyzedCheckbox ]);
-
 
 	AddClassesMult ( [ nameSearch[0], levelSearch[0], clanSearchLabelCol ], label_styles);
 	AddClassesMult ( [ nameSearch[1], levelSearch[1], clanSearchCol ], input_styles);
@@ -236,37 +235,37 @@ function Show (demon)
 
 function SortTable (sortType)
 {
-	if (sortType !== lastSortType)
+	if (sortType !== lastDemonSortType)
 	{
-		lastSortType = sortType;
-		sortDirection = 1;
+		lastDemonSortType = sortType;
+		demonSortDirection = 1;
 	}
 	else
 	{
-		sortDirection *= -1;
+		demonSortDirection *= -1;
 	}
 
 	switch (sortType)
 	{
 		case "Name":
 			demons.sort ((a, b) => {
-				return (a.Name < b.Name ? -1 : 1) * sortDirection;
+				return (a.Name < b.Name ? -1 : 1) * demonSortDirection;
 			});
 			break;
 		case "Level":
 			demons.sort ((a, b) => {
 				if (b.Level - a.Level == 0)
 				{
-					return (a.Name < b.Name ? -1 : 1) * sortDirection;
+					return (a.Name < b.Name ? -1 : 1) * demonSortDirection;
 				}
-				return (b.Level - a.Level) * sortDirection;
+				return (b.Level - a.Level) * demonSortDirection;
 			});
 			break;
 		case "Clan":
 		default:
 			demons.sort ((a, b) => {
-				if (b.Clan != a.Clan) { return (a.Clan < b.Clan ? -1 : 1) * sortDirection; }
-				return (b.Level - a.Level) * sortDirection;
+				if (b.Clan != a.Clan) { return (a.Clan < b.Clan ? -1 : 1) * demonSortDirection; }
+				return (b.Level - a.Level) * demonSortDirection;
 			});
 			break;
 	}
@@ -377,15 +376,15 @@ function DrawDemonCharacterSheet ()
 	AddClassesMult ([ skillsHeader ], label_styles);
 
 	let skillRows = [ ];
-	for (let i = 0; i < 3; ++ i)
+	for (let i = 0; i < 2; ++ i)
 	{
 		let row = DivRow ();
 		skillRows.push (row);
 
-		for (let j = 0; j < 3; ++ j)
+		for (let j = 0; j < 5; ++ j)
 		{
 			let skillName = DivCol (2);
-			skillName.id = "search_demon_skill_" + (i * 3 + j);
+			skillName.id = "search_demon_skill_" + (i * 5 + j);
 			skillName.classList.add ("skillBorder");
 			skillName.addEventListener ("mouseover", () => { ShowSkillInformation (skillName); });
 			skillName.addEventListener ("mouseout", () => { DestroySkillPopup (); });
@@ -423,17 +422,17 @@ function ShowDemonData (demon)
 	let demonDropField = document.getElementById ("search_demon_drop");
 
 
-	let demonStrengthField = document.getElementById ("search_demon_strength_base");
-	let demonMagicField = document.getElementById ("search_demon_magic_base");
-	let demonVitalityField = document.getElementById ("search_demon_vitality_base");
-	let demonAgilityField = document.getElementById ("search_demon_agility_base");
-	let demonLuckField = document.getElementById ("search_demon_luck_base");
+	let demonStrengthField = document.getElementById ("search_demon_Strength_base");
+	let demonMagicField = document.getElementById ("search_demon_Magic_base");
+	let demonVitalityField = document.getElementById ("search_demon_Vitality_base");
+	let demonAgilityField = document.getElementById ("search_demon_Agility_base");
+	let demonLuckField = document.getElementById ("search_demon_Luck_base");
 
-	let demonStrengthBlocks = document.getElementById ("search_demon_strength_blocks");
-	let demonMagicBlocks = document.getElementById ("search_demon_magic_blocks");
-	let demonVitalityBlocks = document.getElementById ("search_demon_vitality_blocks");
-	let demonAgilityBlocks = document.getElementById ("search_demon_agility_blocks");
-	let demonLuckBlocks = document.getElementById ("search_demon_luck_blocks");
+	let demonStrengthBlocks = document.getElementById ("search_demon_Strength_blocks");
+	let demonMagicBlocks = document.getElementById ("search_demon_Magic_blocks");
+	let demonVitalityBlocks = document.getElementById ("search_demon_Vitality_blocks");
+	let demonAgilityBlocks = document.getElementById ("search_demon_Agility_blocks");
+	let demonLuckBlocks = document.getElementById ("search_demon_Luck_blocks");
 	
 	[
 		demonStrengthBlocks,
@@ -445,7 +444,7 @@ function ShowDemonData (demon)
 		DeleteAllChildren (blocks);
 	});
 
-	for (let i = 0; i < 9; ++ i)
+	for (let i = 0; i < 10; ++ i)
 	{
 		let field = document.getElementById ("search_demon_skill_" + i)
 		field.skillName = "";
@@ -542,7 +541,7 @@ function ShowDemonData (demon)
 
 	if (isAnalyzed)
 	{
-		for (let i = 0; i < 9; ++ i)
+		for (let i = 0; i < 10; ++ i)
 		{
 			let field = document.getElementById ("search_demon_skill_" + i);
 			if (currentDemonSkills[i] !== undefined)

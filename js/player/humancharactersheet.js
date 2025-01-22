@@ -46,7 +46,6 @@ function FillHumanCharacterSheet ()
 {
 	DrawHumanCharacterSheet ();
 
-	// Painstakingly fill in values.
 	FillCharacterSheet ("Human");
 
 	WriteToNextLevel ();
@@ -71,6 +70,7 @@ function BuildHumanCharacterSheet ()
 	return [
 		h_BuildCharacterPanel (),
 		h_BuildEndorsementsPanel (),
+		a_BuildResistancesPanel (),
 		h_BuildStatsPanel (),
 		h_BuildHumanSkillsPanel (),
 		h_BuildSkillsPanel (),
@@ -96,15 +96,17 @@ function h_BuildNameAndRaceRow ()
 {
 	let nameAndRaceRow = DivRow ();
 	let nameDivs = BuildLabelAndValue (1, 9, "player_Name", "Name", "input", "text");
+	nameDivs[1].firstChild.autocomplete = "off";
 
 	let raceDivs = [ DivCol (1), DivCol (1) ];
-	let raceLabel = Label ("player_race", "Race");
+	let raceLabel = Label ("player_Race", "Race");
 	AddChildren (raceDivs[0], raceLabel);
 
 	let races = a_BuildRaceDropdown ();
 	AddChildren (raceDivs[1], races);
 
 	SaveToJsonData (nameDivs[1].firstChild);
+	SaveToJsonData (raceDivs[1].firstChild);
 
 	AddClassesMult ([ nameDivs [0], raceDivs [0] ], label_styles);
 	AddClassesMult ([ nameDivs [1], raceDivs [1] ], input_styles);
@@ -202,6 +204,7 @@ function h_BuildStatsPanel ()
 	let hpRow = DivRow ();
 	let hpDivs = BuildLabelAndValue (1, 1, "player_HP", "HP", "input", "number");
 	hpDivs[1].firstChild.min = 0;
+	hpDivs[1].firstChild.max = 999;
 	let maxHpSpan = CE ("span", "player_MaxHP");
 
 	AddChildren (hpDivs[1], [ maxHpSpan ]);
@@ -215,6 +218,7 @@ function h_BuildStatsPanel ()
 	let mpRow = DivRow ();
 	let mpDivs = BuildLabelAndValue (1, 1, "player_MP", "MP", "input", "number");
 	mpDivs[1].firstChild.min = 0;
+	mpDivs[1].firstChild.max = 999;
 	let maxMpSpan = CE ("span", "player_MaxMP");
 
 	AddChildren (mpDivs[1], [ maxMpSpan ]);
@@ -226,7 +230,8 @@ function h_BuildStatsPanel ()
 
 	AddClassesMult ([ hpDivs[0], mpDivs[0], physicalPowerDivs[0], physicalResistDivs[0], magicalPowerDivs[0], magicalResistDivs[0] ], label_styles);
 	AddClassesMult ([ hpDivs[1], mpDivs[1], physicalPowerDivs[1], physicalResistDivs[1], magicalPowerDivs[1], magicalResistDivs[1] ], input_styles);
-	AddClassesMult ([ hpDivs[1].firstChild, mpDivs[1].firstChild, maxHpSpan, maxMpSpan ], "w5");
+	AddClassesMult ([ hpDivs[1].firstChild, mpDivs[1].firstChild ], [ "w3", "center" ]);
+	AddClassesMult ([ maxHpSpan, maxMpSpan ], [ "w5", "pl1" ]);
 
 	AddChildren (hpRow, [ hpDivs, DivCol (4), physicalPowerDivs, physicalResistDivs ]);
 	AddChildren (mpRow, [ mpDivs, DivCol (4), magicalPowerDivs, magicalResistDivs ]);
@@ -243,15 +248,13 @@ function h_BuildStatsPanel ()
 		ColorSpan (mpDivs[1].firstChild, mpDivs[1].firstChild.value, a_CalculateMaxMp ());
 	})
 
-	let statsLabelRow = DivRow ();
-
 	let strengthRow = BuildStatRow ("Strength", "Physical Attack");
 	let magicRow = BuildStatRow ("Magic", "Magic Attack");
 	let vitalityRow = BuildStatRow ("Vitality", "Save TN");
 	let agilityRow = BuildStatRow ("Agility", "Dodge TN");
 	let luckRow = BuildStatRow ("Luck", "Negotiation TN");
 
-	AddChildren (panel, [ hpRow, mpRow, BuildSpacerRow (), statsLabelRow, strengthRow, magicRow, vitalityRow, agilityRow, luckRow ]);
+	AddChildren (panel, [ hpRow, mpRow, BuildSpacerRow (), strengthRow, magicRow, vitalityRow, agilityRow, luckRow ]);
 
 
 	return panel;
@@ -263,8 +266,9 @@ function BuildStatRow (statName, tnDescription)
 	let statBlocks = BuildStatBlocks (GetValue (statName, JsonData["Stats"], "Name", "Value"), CalculateEquipmentBonus (statName));
 
 	let statInput = CE ("input", "player_" + statName);
-	statInput.minValue = 0;
-	statInput.maxValue = 40;
+	statInput.type = "number";
+	statInput.min = 1;
+	statInput.max = 40;
 
 	let targetNumbersCols = BuildLabelAndValue (1, 1, "player_" + statName + "_tn", tnDescription, "span");
 
@@ -277,11 +281,13 @@ function BuildStatRow (statName, tnDescription)
 	// If the stat is Magic, it also needs to update Magical Power, Magical Resist, and max MP.
 	// If the stat is Vitality, it also needs to update max HP.
 
-	AffectAnotherElement (statInput, document.getElementById ("player_" + statName + "_blocks"), () => {
-		BuildStatBlocks (GetValue (statName, JsonData["Stats"], "Name", "Value"), CalculateEquipmentBonus (statName));
+	AffectAnotherElement (statInput, statsPart.children[2], () => {
+		return BuildStatBlocks (GetValue (statName, JsonData["Stats"], "Name", "Value"), CalculateEquipmentBonus (statName));
 	});
 
-	AffectAnotherElement (statInput, targetNumbersCols[1], () => { CalculateTN (statName, statInput.value + CalculateEquipmentBonus (statName)); })
+	AffectAnotherElement (statInput, targetNumbersCols[1].firstChild, () => {
+		return CalculateTN (statName, parseInt(statInput.value) + CalculateEquipmentBonus (statName), JsonData["Level"]);
+	});
 
 	statsPart.children[1].insertBefore (statInput, statsPart.children[1].firstChild);
 

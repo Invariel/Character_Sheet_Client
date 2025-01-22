@@ -35,6 +35,11 @@ function AffectAnotherElement (element, targetElement, func)
 			{
 				targetElement.innerHTML = func (element.value);
 			}
+			else if (targetElement.tagName.toLowerCase() == "div")
+			{
+				DeleteAllChildren (targetElement);
+				AddChildren (targetElement, func ());
+			}
 		}
 		else
 		{

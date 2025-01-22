@@ -1,12 +1,14 @@
 // Quick formatting for labels and input fields.
 const label_styles = [ "mx-0", "px-1", "align-middle", "b_w" ];
-const input_styles = [ "mx-0", "px-0" ];
+const input_styles = [ "mx-0", "px-1" ];
 
 // Stats, in order
 const c_stats = [ "Strength", "Magic", "Vitality", "Agility", "Luck" ];
 
 // Elemental resistances.
 const c_resistances = [ "Physical", "Fire", "Ice", "Electric", "Force", "Light", "Dark", "Ruin", "Nerve", "Mind" ];
+
+const c_elements =  [ "Physical", "Fire", "Ice", "Electric", "Force", "Light", "Dark", "Ruin", "Nerve", "Mind", "Almighty", "Healing", "Support", "Unique", "Speech" ];
 
 // Alignments.
 const c_alignments = [ "Light", "Lawful", "Neutral", "Chaos", "Dark", "Hee-Ho" ];

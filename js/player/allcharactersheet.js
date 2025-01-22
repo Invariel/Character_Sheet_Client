@@ -351,3 +351,8 @@ function UpdateStatPercent (statName, field)
 
 	field.value = Math.min (baseStat + bonusStat, 40) * 5;
 }
+
+function a_BuildResistancesPanel ()
+{
+	return a_BuildCharacterSheetSection ("Resistances");
+}

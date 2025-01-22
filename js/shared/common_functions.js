@@ -145,8 +145,18 @@ function DivCol (cols)
 
 function Label (forId, content)
 {
-	let label = CE ("label");
-	label.for = forId;
+	let label = null;
+
+	if (forId === null)
+	{
+		label = CE ("span");
+	}
+	else
+	{
+		label = CE ("label");
+		label.htmlFor = forId;
+	}
+
 	label.appendChild (Text (content));
 
 	return label;
@@ -186,9 +196,14 @@ function BuildLabelAndValue (labelWidth, valueWidth, valueId, labelText, valueEl
 	let labelDiv = DivCol (labelWidth);
 	let valueDiv = DivCol (valueWidth);
 
-	let label = CE ("label");
-	label.for = valueId;
+	// TIL that labels are *only* for input elements.  So, if not input, create span.
+	let label = valueElement == "input" ? CE("label") : CE("span");
 	AddChildren (label, [ Text (labelText) ]);
+
+	if (valueElement == "input")
+	{
+		label.htmlFor = valueId;
+	}
 
 	let value = CE (valueElement);
 	value.id = valueId;
@@ -247,7 +262,7 @@ function StatRow (statName, prefix, includeBonus)
 	let statNumberCol = DivCol (1);
 	let statBlocksCol = DivCol (3);
 
-	let fieldName = prefix + statName.toLowerCase();
+	let fieldName = prefix + statName;
 	statBlocksCol.id = fieldName + "_blocks";
 
 	let label = Label (fieldName, statName);
@@ -328,19 +343,41 @@ function ShowSkillInformation (skillField)
 		headerSpan.appendChild (elementSpan);
 	}
 
+	// function GetElements (key, array, inputField)
+	let demonSkillData = GetElements (skillField.skillName, GetElements(skillField.demonName, demonSkills, "Demon"), "Skill Name")[0];
+
+	if (demonSkillData["Learn Level"] !== undefined)
+	{
+		let learnLevelRow = DivRow ();
+		let learnLevelLabelCol = DivCol (6);
+		let learnLevelNumberCol = DivCol (6);
+		let learnLevelLabel = Label (null, "Learn Level");
+		let learnLevelNumber = CE ("span");
+
+		AddClassesMult ([ learnLevelLabelCol ], label_styles);
+
+		AddChildren (learnLevelNumber, Text (demonSkillData["Learn Level"]));
+		AddChildren (learnLevelNumberCol, learnLevelNumber);
+
+		AddChildren (learnLevelLabelCol, learnLevelLabel);
+		AddChildren (learnLevelRow, [ learnLevelLabelCol, learnLevelNumberCol ]);
+
+		AddChildren (container, learnLevelRow);
+	}
+
 	if (skill.HP !== undefined || skill.MP !== undefined)
 	{
 		let statusRow = DivRow ();
-		let costCol = DivCol (4);
+		let costCol = DivCol (6);
 		let costNumberCol = DivCol (6);
 		let costLabel = Label (null, (skill.HP !== undefined ? "HP Cost" : "MP Cost"));
 		let costNumber = CE ("span");
 		costNumber.appendChild (Text (skill.HP !== undefined ? skill.HP : skill.MP));
 
+		AddClassesMult ([ costCol ], label_styles);
+
 		AddChildren (costCol, [ costLabel ]);
 		AddChildren (costNumberCol, [ costNumber ]);
-
-		AddClassesMult ([ costCol ], label_styles);
 
 		AddChildren (statusRow, [ costCol, costNumberCol ]);
 		AddChildren (container, [ statusRow ]);
@@ -349,6 +386,12 @@ function ShowSkillInformation (skillField)
 	let descriptionRow = DivRow ();
 	let descriptionCol = DivCol (12);
 	descriptionCol.appendChild (Text (skill ["Effect"]));
+
+	if (demonSkillData ["Notes"] !== undefined)
+	{
+		descriptionCol.appendChild (CE ("br"));
+		descriptionCol.appendChild (Text (demonSkillData ["Notes"]));
+	}
 
 	AddChildren (descriptionRow, [ descriptionCol ]);
 	AddChildren (container, [ descriptionRow ]);

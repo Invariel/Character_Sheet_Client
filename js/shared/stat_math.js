@@ -89,3 +89,82 @@ function WriteToNextLevel ()
 	let retval = CalculateToNextLevel ();
 	player_tnl.innerHTML = retval[0] + " (" + retval[1] + " to go)";
 }
+
+
+// Calculate TN based on stat name and values.
+function CalculateTN (statName, value, level)
+{
+	let val = parseInt (value);
+	let retval = 0;
+
+	switch (statName)
+	{
+		case "Strength":
+			retval = val * 5 + level;
+			break;
+		case "Magic":
+			retval = val * 5 + level;
+			break;
+		case "Vitality":
+			retval = val * 5 + level;
+			break;
+		case "Agility":
+			retval = val + 10;
+			break;
+		case "Luck":
+			retval = val * 2 + 20;
+			break;
+	}
+
+	return retval;
+}
+
+function a_CalculatePhysicalPower ()
+{
+	return CalculatePhysicalPower (JsonData["Level"], GetValue ("Strength", JsonData["Stats"], "Name", "Value"));
+}
+
+function a_CalculateMagicalPower ()
+{
+	return CalculateMagicalPower (JsonData["Level"], GetValue ("Magic", JsonData["Stats"], "Name", "Value"));
+}
+
+function a_CalculatePhysicalResistance ()
+{
+	return CalculatePhysicalResistance (JsonData["Level"], GetValue ("Vitality", JsonData["Stats"], "Name", "Value"));
+}
+
+function a_CalculateMagicalResistance ()
+{
+	return CalculateMagicalResistance (JsonData["Level"], GetValue ("Magic", JsonData["Stats"], "Name", "Value"));
+}
+
+function a_CalculateFatePoints ()
+{
+	return CalculateFatePoints (GetValue ("Luck", JsonData["Stats"], "Name", "Value"));
+}
+
+function CalculatePhysicalPower (level, strength)
+{
+	return parseInt (level) + parseInt (strength);
+}
+
+function CalculateMagicalPower (level, magic)
+{
+	return parseInt (level) + parseInt (magic);
+}
+
+function CalculatePhysicalResistance (level, vitality)
+{
+	return Math.floor ((parseInt (level) + parseInt (vitality)) / 2);
+}
+
+function CalculateMagicalResistance (level, magic)
+{
+	return Math.floor ((parseInt (level) + parseInt (magic)) / 2);
+}
+
+function CalculateFatePoints (luck)
+{
+	return Math.floor (parseInt (luck) / 5) + 5;
+}

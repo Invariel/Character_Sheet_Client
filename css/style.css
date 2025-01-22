@@ -65,10 +65,18 @@ table
 	display: inline-table;
 }
 
+table#SkillsCombatTable > tbody > tr:nth-child(odd)
+{
+	background-color: #EFEFEF;
+}
+
+table#SkillsCombatTable > tbody > tr:nth-child(even)
+{
+	background-color: #E8E8E8;
+}
 
 /* Style styles. */
-.alignment
-{
+.alignment {
 	display: inline-flex;
 	align-items: center;
 }
@@ -195,6 +203,12 @@ table
 	text-orientation: mixed;
 	writing-mode: sideways-rl;
 }
+
+.pl1 { padding-left: 1em; }
+.pl2 { padding-left: 2em; }
+.pl3 { padding-left: 3em; }
+.pl4 { padding-left: 4em; }
+.pl5 { padding-left: 5em; }
 
 .w1 { width: 10%; }
 .w2 { width: 20%; }
